@@ -1,15 +1,16 @@
-"""Explicit synthetic C1 -> R2 -> C3 smoke run; never loads a trained model."""
+"""Exercise the C1, R2 and R3 handoffs with synthetic inputs for C3."""
 
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from uuid import uuid4
 
-from remote_image.core.contracts import DamageRequest, DamageResult, InferenceOptions, RasterAsset, ResultMeta, StudyArea
+from remote_image.core.contracts import ContextLayers, DamageRequest, DamageResult, InferenceOptions, RasterAsset, ResultMeta, StudyArea
 from remote_image.core.model_runtime import DamageRuntime
-from remote_image.core.serialization import to_payload
+from remote_image.core.serialization import from_payload, to_payload
+from remote_image.modules.decision.stage2 import validate_context_layers
 from remote_image.modules.flood.interfaces import check_damage_geography
 
 
@@ -51,7 +52,7 @@ class SyntheticDisplayAdapter:
 
 
 def run_synthetic_handoff(project_root: Path, options: InferenceOptions | None = None) -> Path:
-    """Return damage_result.json after C1 validation and actual R2 spatial QA."""
+    """Write the damage result and run both QA checks for this event."""
     import geopandas as gpd
 
     root = project_root.resolve()
@@ -77,6 +78,17 @@ def run_synthetic_handoff(project_root: Path, options: InferenceOptions | None =
     buildings = output / "synthetic_buildings.gpkg"
     gpd.read_file(result.artifacts["damage_vector"])[["building_id", "geometry"]].to_file(buildings, driver="GPKG")
     check_damage_geography(result, buildings, result.artifacts["tile_index"], "EPSG:32650", 1.0, output)
+    context_payload = json.loads((fixture / "context_layers.json").read_text(encoding="utf-8"))
+    for key, path in context_payload["layers"].items():
+        resolved = str((fixture / path).resolve())
+        context_payload["layers"][key] = resolved
+        context_payload["sources"]["layers"][key]["path"] = resolved
+    context_path = output / "context_layers.json"
+    _write(context_path, context_payload)
+    context = from_payload(ContextLayers, context_payload)
+    context_qa = validate_context_layers(context, request.event_id, area=request.study_area)
+    context_qa = replace(context_qa, artifacts={"context_layers": Path("context_layers.json")})
+    _write(output / "context_qa.json", to_payload(context_qa))
     _write(output / "run_summary.json", {"fixture_only": True, "event_id": result.meta.event_id,
         "model_name": result.model_name, "model_version": result.model_version,
         "inference_options": result.meta.parameters["inference_options"],

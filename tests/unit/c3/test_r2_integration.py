@@ -86,9 +86,9 @@ class R2C3IntegrationTests(unittest.TestCase):
 
     def test_bad_artifact_path_is_rejected(self):
         _, qa_path = self.prepare()
-        data = json.loads(qa_path.read_text())
+        data = json.loads(qa_path.read_text(encoding="utf-8"))
         data["artifacts"]["suspect_samples"] = "../../../outside.csv"
-        qa_path.write_text(json.dumps(data))
+        qa_path.write_text(json.dumps(data), encoding="utf-8")
         with self.assertRaises(VisualizationInputError):
             load_spatial_qa_view(qa_path, allowed_root=self.root)
 
@@ -96,7 +96,7 @@ class R2C3IntegrationTests(unittest.TestCase):
         result_path, qa_path = self.prepare()
         frame = gpd.read_file(self.root / "damage.gpkg").iloc[:0]
         frame.to_file(self.root / "damage.gpkg", driver="GPKG")
-        result = from_payload(DamageResult, json.loads(result_path.read_text()))
+        result = from_payload(DamageResult, json.loads(result_path.read_text(encoding="utf-8")))
         report = check_damage_geography(result, self.root / "buildings.gpkg", self.root / "tiles.gpkg",
                                        "EPSG:32650", 1, qa_path.parent)
         self.assertEqual(report.status, "warning")
@@ -108,9 +108,9 @@ class R2C3IntegrationTests(unittest.TestCase):
 
     def test_warning_with_failed_check_cannot_bypass_gate(self):
         result_path, qa_path = self.prepare("fail")
-        data = json.loads(qa_path.read_text())
+        data = json.loads(qa_path.read_text(encoding="utf-8"))
         data["status"] = "warning"
-        qa_path.write_text(json.dumps(data))
+        qa_path.write_text(json.dumps(data), encoding="utf-8")
         with self.assertRaisesRegex(VisualizationInputError, "失败检查"):
             load_damage_result(result_path, allowed_root=self.root, spatial_qa_path=qa_path,
                                allow_warning_review=True)

@@ -238,7 +238,7 @@ def show_stage2() -> None:
                 st.warning("合成调用链：使用占位权重和已知标签，不是真实模型推理。")
                 tile_size = st.selectbox("联调切片尺寸", [128, 256, 512], index=1)
                 batch_size = st.number_input("联调批大小", min_value=1, max_value=8, value=2)
-                if st.button("运行 C1→R2→C3 合成联调"):
+                if st.button("运行 C1、R2、R3、C3 合成联调"):
                     try:
                         with st.spinner("校验模型包并运行合成调用链…"):
                             demo_path = run_synthetic_handoff(REPOSITORY_ROOT,
@@ -252,10 +252,11 @@ def show_stage2() -> None:
                         st.error(f"合成联调失败：{exc}")
                         return
                 if "c1_demo_result" not in st.session_state:
-                    st.info("点击运行后，展示 C1 实际返回并经 R2 检查的合成结果。")
+                    st.info("点击运行后，查看逐建筑结果、R2 空间质检和 R3 背景图层复核。")
                     return
                 result_path = _safe_path(st.session_state["c1_demo_result"], REPOSITORY_ROOT)
                 qa_path = result_path.parent / "spatial_qa.json"
+                context_value = str(result_path.parent / "context_layers.json")
                 model_value = str(STAGE2_FIXTURE / "model_manifest.json")
                 st.caption(f"本次结果：{result_path.relative_to(REPOSITORY_ROOT)}")
         else:
