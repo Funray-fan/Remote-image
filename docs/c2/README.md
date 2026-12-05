@@ -1,0 +1,35 @@
+# C2 建筑灾损模块
+
+本目录只保存模型运行、推理适配、评估、打包、配置和测试代码。
+
+大型权重、原始影像、训练日志和输出目录不进入 Git。
+
+## 当前模型
+
+```text
+建筑定位：
+ResNet50-UNet，双时相特征和绝对差值融合
+
+损伤等级：
+建筑 footprint 裁剪
+9 通道 ResNet50
+res3/res4/res5 多尺度特征
+无损/有损二分类 + 轻损/重损/毁坏三分类
+```
+
+## 当前独立 test 指标
+
+```text
+Localization F1:       0.7564
+Building Accuracy:     0.8325
+Macro F1 damage4:      0.4006
+```
+
+损伤等级评价使用已知建筑 footprint。
+
+## 运行测试
+
+```powershell
+$env:PYTHONPATH = "$PWD\src"
+python -m unittest discover -s tests/unit/c2 -p "test_*.py" -v
+```

@@ -1,0 +1,30 @@
+{
+  "status": "draft",
+  "sensors": [
+    "xBD high-resolution optical"
+  ],
+  "bands": [
+    "R",
+    "G",
+    "B"
+  ],
+  "pixel_size_min_m": 0.1,
+  "pixel_size_max_m": 1.0,
+  "requires_pre_event": true,
+  "normalization": {
+    "input_scale": 0.00392156862745098,
+    "mean_r": 0.485,
+    "mean_g": 0.456,
+    "mean_b": 0.406,
+    "std_r": 0.229,
+    "std_g": 0.224,
+    "std_b": 0.225
+  },
+  "tile_size_px": 512,
+  "nodata_policy": "mask_invalid_pixels",
+  "notes": [
+    "Training uses ImageNet RGB normalization.",
+    "Damage grading is supported only for high-resolution xBD-like optical imagery.",
+    "The current localization and damage classifier are evaluated separately."
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "model_name": "damage-two-stage-hierarchical-r50",
+  "model_version": "v1-draft",
+  "test_split": {
+    "events": [
+      "midwest-flooding",
+      "palu-tsunami"
+    ]
+  },
+  "metrics": {
+    "localization_precision": 0.7989440901587347,
+    "localization_recall": 0.7181965140957504,
+    "localization_f1": 0.7564214666726501,
+    "building_accuracy": 0.8324802351510238,
+    "macro_f1_damage4": 0.4005539365081763,
+    "per_class": {
+      "no-damage": {
+        "support": 33583,
+        "precision": 0.9391205271909836,
+        "recall": 0.9081082690647053,
+        "f1": 0.9233540729975628
+      },
+      "minor-damage": {
+        "support": 150,
+        "precision": 0.00027359781121751026,
+        "recall": 0.006666666666666667,
+        "f1": 0.0005256241787122207
+      },
+      "major-damage": {
+        "support": 690,
+        "precision": 0.12389380530973451,
+        "recall": 0.08115942028985507,
+        "f1": 0.09807355516637477
+      },
+      "destroyed": {
+        "support": 5041,
+        "precision": 0.7974332292750607,
+        "recall": 0.4560603054949415,
+        "f1": 0.5802624936900554
+      }
+    }
+  },
+  "warnings": [
+    "Damage metrics use ground-truth building footprints.",
+    "Minor and major damage performance is not usable.",
+    "The test set is highly imbalanced."
+  ]
+}

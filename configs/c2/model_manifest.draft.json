@@ -1,0 +1,109 @@
+{
+  "schema_version": "model-manifest-0.1-draft",
+  "status": "draft",
+  "task": "building_damage",
+  "model_name": "damage-two-stage-hierarchical-r50",
+  "model_version": "v1-draft",
+  "weights_path": "damage-two-stage-hierarchical-r50/v1/model.pt",
+  "weights_sha256": "",
+  "input_spec": {
+    "status": "draft",
+    "sensors": [
+      "xBD high-resolution optical"
+    ],
+    "bands": [
+      "R",
+      "G",
+      "B"
+    ],
+    "pixel_size_min_m": 0.1,
+    "pixel_size_max_m": 1.0,
+    "requires_pre_event": true,
+    "normalization": {
+      "input_scale": 0.00392156862745098,
+      "mean_r": 0.485,
+      "mean_g": 0.456,
+      "mean_b": 0.406,
+      "std_r": 0.229,
+      "std_g": 0.224,
+      "std_b": 0.225
+    },
+    "tile_size_px": 512,
+    "nodata_policy": "mask_invalid_pixels",
+    "notes": [
+      "ResNet50-UNet localization plus hierarchical building classifier.",
+      "Damage classification is evaluated with known building footprints."
+    ]
+  },
+  "class_map": {
+    "no-damage": 0,
+    "minor-damage": 1,
+    "major-damage": 2,
+    "destroyed": 3,
+    "un-classified": 4
+  },
+  "default_options": {
+    "tile_size_px": 512,
+    "overlap_ratio": 0.25,
+    "confidence_threshold": 0.3,
+    "device": "cuda",
+    "batch_size": 1
+  },
+  "allowed_options": {
+    "tile_size_px": {
+      "min": 128,
+      "max": 1024
+    },
+    "overlap_ratio": {
+      "min": 0.0,
+      "max": 0.75
+    },
+    "confidence_threshold": {
+      "min": 0.0,
+      "max": 1.0
+    },
+    "device": {
+      "enum": [
+        "cpu",
+        "cuda"
+      ]
+    },
+    "batch_size": {
+      "min": 1,
+      "max": 16
+    }
+  },
+  "object_aggregation": {
+    "geometry_source": "request.building_footprints",
+    "id_rule": "stable source namespace + source feature ID",
+    "background_code": 255,
+    "damage_class_map": {
+      "no-damage": 0,
+      "minor-damage": 1,
+      "major-damage": 2,
+      "destroyed": 3,
+      "un-classified": 4
+    },
+    "confidence_definition": "mean probability of selected class over valid building pixels",
+    "low_confidence_policy": "output un-classified, retain score and reason",
+    "tile_merge": "mean_probability",
+    "rasterize_all_touched": false
+  },
+  "dependencies": {
+    "numpy": ">=1.24",
+    "torch": ">=2.1",
+    "rasterio": ">=1.3",
+    "geopandas": ">=0.14"
+  },
+  "training_config": {
+    "localizer": "ResNet50-UNet with bi-temporal difference fusion",
+    "damage_classifier": "hierarchical ResNet50 with 9-channel multi-scale crop input",
+    "test_split": "event-disjoint"
+  },
+  "data_manifest": {
+    "dataset": "xBD",
+    "train_images": 1967,
+    "validation_images": 440,
+    "test_images": 392
+  }
+}

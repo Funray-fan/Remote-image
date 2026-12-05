@@ -1,0 +1,16 @@
+{
+  "geometry_source": "request.building_footprints",
+  "id_rule": "stable source namespace + source feature ID",
+  "background_code": 255,
+  "damage_class_map": {
+    "no-damage": 0,
+    "minor-damage": 1,
+    "major-damage": 2,
+    "destroyed": 3,
+    "un-classified": 4
+  },
+  "confidence_definition": "mean probability of selected class over valid building pixels",
+  "low_confidence_policy": "output un-classified, retain score and reason",
+  "tile_merge": "mean_probability",
+  "rasterize_all_touched": false
+}
