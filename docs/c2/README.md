@@ -8,9 +8,11 @@
 
 ```text
 建筑定位：
-ResNet50-UNet，双时相特征和绝对差值融合
+DamageResNetUNetMultiTask
+ResNet50 + U-Net，双时相特征和绝对差值融合
 
 损伤等级：
+HierarchicalBuildingDamageClassifier
 建筑 footprint 裁剪
 9 通道 ResNet50
 res3/res4/res5 多尺度特征
