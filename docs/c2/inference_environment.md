@@ -2,11 +2,30 @@
 
 ## Verified training environment
 
-The model was trained and evaluated on the project GPU server under a
-Python 3.10 environment. PyTorch used CUDA and bfloat16 mixed precision.
+The project GPU server environment was verified with this interpreter:
 
-Run the following commands on the inference host and record their exact output
-in the stage handoff:
+```text
+/home/u202530506116/app/miniconda3/envs/torch/bin/python
+```
+
+Verified versions:
+
+```text
+Python      3.10.20
+PyTorch     2.3.1
+CUDA build  12.1
+CUDA ready  True
+NumPy       2.2.5
+rasterio    1.4.4
+geopandas   1.1.4
+Shapely     2.1.2
+Pillow      11.1.0
+```
+
+PyTorch used CUDA and bfloat16 mixed precision during training.
+
+Re-run the following commands on an inference host and record any version
+differences in the stage handoff:
 
 ```bash
 python -c \
@@ -16,7 +35,7 @@ python -c \
   "import rasterio, geopandas, shapely, PIL, numpy; print('rasterio', rasterio.__version__); print('geopandas', geopandas.__version__); print('shapely', shapely.__version__); print('pillow', PIL.__version__); print('numpy', numpy.__version__)"
 ```
 
-The second command requires these packages:
+The verified base environment already contains these packages:
 
 ```text
 rasterio>=1.3
