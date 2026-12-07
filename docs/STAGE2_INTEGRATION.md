@@ -15,9 +15,16 @@ python scripts/generate_contract_schemas.py --check
 
 ## C2 交付与接入状态
 
-C2 分支 `feature/c2-stage2-runtime-final` 的 `0634f93` 已整合。仓库具备双时相 ResNet50 U-Net 定位、建筑裁剪分层分类器，以及推理、打包和评估工具。参见 [C2 模型卡](c2/model_card_v1.md)和[独立测试报告](c2/evaluation_v1.json)。报告记录定位 F1 为 0.7564、建筑分类准确率为 0.8325、四类 Macro F1 为 0.4006。其中分类使用真值建筑轮廓。
+2026-12-07 已整合 [C2 PR #9](https://github.com/Funray-fan/Remote-image/pull/9) 的 `2373961`。交付包括两个网络共用的权重包清单、严格加载器、运行环境和评估记录。C2 记录 GPU 服务器已严格加载真实权重。本机未取得清单指向的 `models/damage-two-stage-hierarchical-r50/v1/model.pt`，因此真实权重的哈希与推理结果仍待复核。参见 [加载说明](c2/model_loading.md)和[环境记录](c2/inference_environment.md)。
 
-C2 随代码提供的是 [模型清单草案](../configs/c2/model_manifest.draft.json)，权重哈希为空。权重需要从团队受控存储获取。现有 C2 滑窗推理工具接收像素分类回调并输出 v1 格式，C1 运行时需要公共 v2 `DamageModel`。接入最终模型时，需要按最终 checkpoint 的格式加载定位和分层分类模型，并由加载器返回符合 v2 的适配器。适配器须交付逐建筑分类、切片索引、模型版本与输入资产信息，供 C1 和下游检查。
+| 验收项 | 结果 |
+| --- | --- |
+| 模型清单 | [交付清单](../models/manifests/damage-two-stage-hierarchical-r50-v1.json)可由 C2 工具解析，含 SHA-256。采用 C2 草案格式，类映射与聚合字段等尚不符合 C1 公共 v2 schema。 |
+| 推理与空间衔接 | C2 加载器返回两个 PyTorch 模型，现有滑窗工具输出 v1 格式。仍需 v2 `DamageModel.predict()` 串接同网格灾前后 GeoTIFF、带稳定 ID 的建筑轮廓、逐建筑结果、切片索引和元数据。 |
+| 真实固定样例 | 尚缺一组已签收的同事件 GeoTIFF 和建筑轮廓及对应预期输出。 |
+| 分类效果 | [C2 评估记录](c2/evaluation_v2.json)记录定位 F1 为 0.7564、建筑分类准确率为 0.8325、四类 Macro F1 为 0.4006，低于 0.60 目标。轻损和重损 F1 分别为 0.0005 和 0.0981。分类使用真值建筑轮廓，定位与分类分开评价。该记录还需补齐公共 v2 评估 schema 的 `checks` 和 `artifacts`。 |
+
+阶段三可以先开展正射影像接入、人工核查流程、路网质检和同一组端点的路线前后对比，可用阶段一数据或明确标记的合成数据验证工程流程。若阶段三验收使用模型灾损结果来确定重点区，则需先补齐阶段二真实推理和质检，并保留模型误差与人工核查记录。参见 [阶段三出口清单](contract/STAGE_EXIT_CHECKLIST.md#阶段三-无人机核查与救援分析)。
 
 ## 真实数据与模型到位后的接入顺序
 
