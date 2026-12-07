@@ -11,6 +11,12 @@ from .evaluation import (
     evaluate_classification,
     read_class_map,
 )
+from .final_model_loader import (
+    FinalModelBundle,
+    FinalModelLoadError,
+    load_final_model_bundle,
+    make_final_model_loader,
+)
 from .inference import (
     InferenceError,
     predict_and_write,
@@ -35,6 +41,8 @@ __all__ = [
     "ContractTestReport",
     "DAMAGE_CLASSES",
     "EvaluationInputError",
+    "FinalModelBundle",
+    "FinalModelLoadError",
     "InferenceError",
     "InferenceOptions",
     "ManifestError",
@@ -47,6 +55,8 @@ __all__ = [
     "check_adapter_contract",
     "evaluate_classification",
     "load_model_manifest",
+    "load_final_model_bundle",
+    "make_final_model_loader",
     "merge_probability_tiles",
     "package_model",
     "plan_tiles",
