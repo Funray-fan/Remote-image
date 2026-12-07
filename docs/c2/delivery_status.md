@@ -9,6 +9,7 @@
 - Model manifest and strict checkpoint loader.
 - Known limitations and fixed acceptance-sample requirements.
 - GPU-server dependency and CUDA availability verification.
+- Strict loading verification of the real packaged checkpoint on the GPU server.
 
 ## Metrics
 
@@ -29,7 +30,6 @@ end-to-end localization-plus-classification performance.
 - A final `DamageModel` adapter that reads GeoTIFF + GeoPackage inputs and
   writes all stage-2 artifacts.
 - One fixed real PreparedInputs sample and its generated artifacts.
-- Strict loading verification of the real packaged checkpoint on the GPU server.
 
 These gaps must remain explicit in the pull request. The trained model must not
 be described as a completed end-to-end runtime until they are closed.
