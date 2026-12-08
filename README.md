@@ -1,6 +1,6 @@
 # Remote Image
 
-本地整合版：双击 `启动网页.cmd` 打开阶段一网页。完整案例、环境配置和验收记录见 [本地运行说明](本地运行说明.md) 与 [整合验收记录](docs/LOCAL_INTEGRATION_ACCEPTANCE.md)。
+本地整合版：双击 `启动网页.cmd` 打开网页，在侧栏切换第一、第二阶段。完整案例、环境配置和验收记录见 [本地运行说明](本地运行说明.md) 与 [整合验收记录](docs/LOCAL_INTEGRATION_ACCEPTANCE.md)。
 
 在同一网页可切换到阶段二，运行合成联调或加载本地逐建筑结果。启动步骤、验证预期与模型接入见 [阶段二整合与交接](docs/STAGE2_INTEGRATION.md)。
 

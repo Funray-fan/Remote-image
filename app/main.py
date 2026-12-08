@@ -216,6 +216,18 @@ def show_stage1() -> None:
 def show_stage2() -> None:
     st.title("建筑灾损评估地图")
     st.caption("阶段二 · 光学遥感逐建筑结果 · 离线展示")
+    with st.expander("C2 已训练模型包检查"):
+        st.caption("检查本地权重哈希、CPU 严格加载和合成张量输出。真实影像推理需配套适配器与固定验收样例。")
+        if st.button("检查本地 C2 权重"):
+            from remote_image.workflows.model_check import check_c2_package
+
+            try:
+                with st.spinner("加载模型包…"):
+                    check = check_c2_package(REPOSITORY_ROOT)
+                st.success("C2 权重哈希、严格加载和前向运算通过")
+                st.json(check)
+            except Exception as exc:
+                st.error(f"模型包检查失败：{exc}")
     qa_panel = st.container()
     with st.sidebar:
         st.header("阶段二数据")

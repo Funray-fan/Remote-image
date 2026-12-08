@@ -13,9 +13,11 @@ python scripts/generate_contract_schemas.py --check
 
 也可以在已配置的 Windows 环境运行 `scripts/start-local.ps1`。在网页选择「阶段二 · 建筑灾损」→「C1 合成联调」→「运行 C1、R2、R3、C3 合成联调」。默认可看到 6 栋合成建筑，置信度阈值设为 0.90 时显示 2 栋。R2 应为 pass。R3 会因缺人口图层、观测日期未知而显示 warning，建筑和道路的研究区相交检查应通过。
 
+阶段二页面的「C2 已训练模型包检查」可检查本地权重 SHA-256、模型身份、CPU 严格加载及 64×64 合成张量输出。下载 [模型 Release](https://github.com/Funray-fan/Remote-image/releases/tag/c2-model-v1-20261208) 的 `model.pt` 到下文记录的位置后点击检查。运行该项需要 PyTorch，环境参考 C2 的交付说明。Windows 启动脚本使用顺序 MKL 和单线程 OpenMP，避免当前 Anaconda 环境加载 PyTorch 时出现 OpenMP 运行库冲突。
+
 ## C2 交付与接入状态
 
-2026-12-07 已整合 [C2 PR #9](https://github.com/Funray-fan/Remote-image/pull/9) 的 `2373961`。交付包括两个网络共用的权重包清单、严格加载器、运行环境和评估记录。C2 记录 GPU 服务器已严格加载真实权重。本机未取得清单指向的 `models/damage-two-stage-hierarchical-r50/v1/model.pt`，因此真实权重的哈希与推理结果仍待复核。参见 [加载说明](c2/model_loading.md)和[环境记录](c2/inference_environment.md)。
+2026-12-07 已整合 [C2 PR #9](https://github.com/Funray-fan/Remote-image/pull/9) 的 `2373961`。2026-12-08 已从 [C2 Release](https://github.com/Funray-fan/Remote-image/releases/tag/c2-model-v1-20261208) 下载 220,291,694 字节权重到 `models/damage-two-stage-hierarchical-r50/v1/model.pt`，SHA-256 与清单一致。两个模型在本机 CPU 严格加载通过，并用 64×64 合成张量完成前向运算，输出尺寸符合结构约定。真实影像端到端结果仍待固定样例和运行时适配器验证。参见 [加载说明](c2/model_loading.md)和[环境记录](c2/inference_environment.md)。
 
 | 验收项 | 结果 |
 | --- | --- |

@@ -8,6 +8,8 @@ if (-not (Test-Path $runtime)) {
 }
 if (-not (Test-Path $runtime)) { throw '请先运行 scripts/setup-local.ps1。' }
 $env:PYTHONUTF8 = '1'
+$env:MKL_THREADING_LAYER = 'SEQUENTIAL'
+$env:OMP_NUM_THREADS = '1'
 $env:PYTHONPATH = Join-Path $projectRoot 'src'
 New-Item -ItemType Directory -Force work/temp | Out-Null
 $env:TEMP = Join-Path $projectRoot 'work/temp'
