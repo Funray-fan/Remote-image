@@ -469,7 +469,7 @@ class HierarchicalDamageAdapter:
             ],
             dtype=torch.float32,
             device=device,
-        ).view(1, 3, 1, 1)
+        ).view(3, 1, 1)
         std = torch.tensor(
             [
                 normalization["std_r"],
@@ -478,7 +478,7 @@ class HierarchicalDamageAdapter:
             ],
             dtype=torch.float32,
             device=device,
-        ).view(1, 3, 1, 1)
+        ).view(3, 1, 1)
         input_scale = float(normalization.get("input_scale", 1.0 / 255.0))
 
         valid_crops = [crop for crop in crops if not crop.outside_raster]
@@ -533,13 +533,13 @@ class HierarchicalDamageAdapter:
         std: torch.Tensor,
     ) -> torch.Tensor:
         tensor = torch.from_numpy(image.astype(np.float32, copy=False))
-        tensor = tensor.permute(2, 0, 1).unsqueeze(0)
+        tensor = tensor.permute(2, 0, 1)
         tensor = functional.interpolate(
-            tensor,
+            tensor.unsqueeze(0),
             size=(self.crop_size_px, self.crop_size_px),
             mode="bilinear",
             align_corners=False,
-        )
+        ).squeeze(0)
         return ((tensor * input_scale) - mean.cpu()) / std.cpu()
 
     def _prepare_mask(self, mask: np.ndarray) -> torch.Tensor:

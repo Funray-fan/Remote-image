@@ -6,6 +6,11 @@ from pathlib import Path
 
 import numpy as np
 
+try:
+    import torch
+except ImportError:  # pragma: no cover - optional dependency
+    torch = None
+
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PACKAGE_ROOT / "src"))
@@ -79,6 +84,20 @@ class FinalAdapterTests(unittest.TestCase):
 
         self.assertTrue(_crs_equivalent(FakeCrs(4326), FakeCrs(4326)))
         self.assertFalse(_crs_equivalent(FakeCrs(4326), FakeCrs(3857)))
+
+    @unittest.skipIf(torch is None, "PyTorch is not installed")
+    def test_prepared_image_is_chw_without_extra_batch_dimension(self) -> None:
+        from remote_image.modules.damage.final_adapter import (
+            HierarchicalDamageAdapter,
+        )
+
+        adapter = object.__new__(HierarchicalDamageAdapter)
+        adapter.crop_size_px = 160
+        image = np.zeros((32, 48, 3), dtype=np.uint8)
+        mean = torch.zeros((3, 1, 1))
+        std = torch.ones((3, 1, 1))
+        prepared = adapter._prepare_image(image, 1.0 / 255.0, mean, std)
+        self.assertEqual((3, 160, 160), tuple(prepared.shape))
 
 
 if __name__ == "__main__":
