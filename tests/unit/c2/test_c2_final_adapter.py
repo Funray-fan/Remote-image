@@ -12,6 +12,7 @@ sys.path.insert(0, str(PACKAGE_ROOT / "src"))
 
 from remote_image.modules.damage.final_adapter import (  # noqa: E402
     FinalAdapterError,
+    _crs_equivalent,
     choose_damage_class,
 )
 
@@ -64,6 +65,20 @@ class FinalAdapterTests(unittest.TestCase):
                 confidence_threshold=0.3,
                 class_by_index=CLASS_BY_INDEX,
             )
+
+    def test_crs84_and_epsg4326_are_equivalent(self) -> None:
+        class FakeCrs:
+            def __init__(self, epsg: int) -> None:
+                self.epsg = epsg
+
+            def equals(self, other: object) -> bool:
+                return False
+
+            def to_epsg(self) -> int:
+                return self.epsg
+
+        self.assertTrue(_crs_equivalent(FakeCrs(4326), FakeCrs(4326)))
+        self.assertFalse(_crs_equivalent(FakeCrs(4326), FakeCrs(3857)))
 
 
 if __name__ == "__main__":

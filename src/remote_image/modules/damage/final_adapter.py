@@ -339,9 +339,10 @@ class HierarchicalDamageAdapter:
             raise FinalAdapterError("input rasters must define a CRS")
         if pre_dataset.crs != post_dataset.crs:
             raise FinalAdapterError("pre-event and post-event raster CRS differ")
-        if not footprint_crs.equals(post_dataset.crs):
+        if not _crs_equivalent(footprint_crs, post_dataset.crs):
             raise FinalAdapterError(
-                "building footprint CRS does not match the raster CRS"
+                "building footprint CRS does not match the raster CRS: "
+                f"footprints={footprint_crs}, raster={post_dataset.crs}"
             )
         if (
             pre_dataset.width != post_dataset.width
@@ -609,6 +610,22 @@ def choose_damage_class(
         "confidence": confidence,
         "reason": None,
     }
+
+
+def _crs_equivalent(left: Any, right: Any) -> bool:
+    """Compare equivalent CRS definitions, including CRS84 versus EPSG:4326."""
+
+    try:
+        if left.equals(right):
+            return True
+    except TypeError:
+        pass
+    try:
+        left_epsg = left.to_epsg()
+        right_epsg = right.to_epsg()
+    except (AttributeError, ValueError):
+        return False
+    return left_epsg is not None and left_epsg == right_epsg
 
 
 def make_final_damage_loader(
