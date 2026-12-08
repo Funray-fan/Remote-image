@@ -67,7 +67,7 @@ def _geo_tags() -> tuple[tuple[tuple[int, int, int, object], ...]]:
                     1024,
                     0,
                     1,
-                    1,
+                    2,
                     1025,
                     0,
                     1,
