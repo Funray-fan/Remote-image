@@ -1,0 +1,70 @@
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(PACKAGE_ROOT / "src"))
+
+from remote_image.modules.damage.final_adapter import (  # noqa: E402
+    FinalAdapterError,
+    choose_damage_class,
+)
+
+
+CLASS_BY_INDEX = {
+    0: "no-damage",
+    1: "minor-damage",
+    2: "major-damage",
+    3: "destroyed",
+    4: "un-classified",
+}
+
+
+class FinalAdapterTests(unittest.TestCase):
+    def test_no_damage_uses_no_damage_head(self) -> None:
+        prediction = choose_damage_class(
+            np.array([0.8, 0.2]),
+            np.array([0.1, 0.2, 0.7]),
+            confidence_threshold=0.3,
+            class_by_index=CLASS_BY_INDEX,
+        )
+        self.assertEqual("no-damage", prediction["damage_class"])
+        self.assertAlmostEqual(0.8, prediction["confidence"])
+
+    def test_damaged_combines_both_heads(self) -> None:
+        prediction = choose_damage_class(
+            np.array([0.1, 0.9]),
+            np.array([0.1, 0.2, 0.7]),
+            confidence_threshold=0.3,
+            class_by_index=CLASS_BY_INDEX,
+        )
+        self.assertEqual("destroyed", prediction["damage_class"])
+        self.assertAlmostEqual(0.63, prediction["confidence"])
+
+    def test_low_confidence_becomes_unclassified(self) -> None:
+        prediction = choose_damage_class(
+            np.array([0.49, 0.51]),
+            np.array([0.34, 0.33, 0.33]),
+            confidence_threshold=0.5,
+            class_by_index=CLASS_BY_INDEX,
+        )
+        self.assertEqual("un-classified", prediction["damage_class"])
+        self.assertEqual("BELOW_CONFIDENCE_THRESHOLD", prediction["reason"])
+
+    def test_invalid_probability_shape_is_rejected(self) -> None:
+        with self.assertRaises(FinalAdapterError):
+            choose_damage_class(
+                np.array([1.0]),
+                np.array([0.2, 0.3, 0.5]),
+                confidence_threshold=0.3,
+                class_by_index=CLASS_BY_INDEX,
+            )
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

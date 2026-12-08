@@ -1,0 +1,110 @@
+{
+  "schema_version": "2.0",
+  "status": "warning",
+  "checks": [
+    {
+      "name": "event_split_independence",
+      "status": "pass",
+      "expected": "test events disjoint from train and validation",
+      "actual": "midwest-flooding and palu-tsunami reserved for test",
+      "message": "Event-level split was used."
+    },
+    {
+      "name": "damage_classification_target",
+      "status": "fail",
+      "expected": "macro_f1_damage4 >= 0.60",
+      "actual": "macro_f1_damage4 = 0.400554",
+      "message": "Minor and major damage remain unusable."
+    }
+  ],
+  "model_name": "damage-two-stage-hierarchical-r50",
+  "model_version": "v1",
+  "dataset_name": "xBD",
+  "dataset_version": "event-split-2026-11-18",
+  "split": "test",
+  "split_strategy": "scene_or_image_pair",
+  "sample_count": 39464,
+  "seed": 42,
+  "spatial_overlap_checked": true,
+  "metrics": {
+    "localization_f1": 0.7564214666726501,
+    "building_accuracy": 0.8324802351510238,
+    "macro_f1_damage4": 0.4005539365081763
+  },
+  "artifacts": {},
+  "per_class": {
+    "no-damage": {
+      "precision": 0.9391205271909836,
+      "recall": 0.9081082690647053,
+      "f1": 0.9233540729975628
+    },
+    "minor-damage": {
+      "precision": 0.00027359781121751026,
+      "recall": 0.006666666666666667,
+      "f1": 0.0005256241787122207
+    },
+    "major-damage": {
+      "precision": 0.12389380530973451,
+      "recall": 0.08115942028985507,
+      "f1": 0.09807355516637477
+    },
+    "destroyed": {
+      "precision": 0.7974332292750607,
+      "recall": 0.4560603054949415,
+      "f1": 0.5802624936900554
+    }
+  },
+  "class_counts": {
+    "no-damage": 33583,
+    "minor-damage": 150,
+    "major-damage": 690,
+    "destroyed": 5041
+  },
+  "confusion_matrix": [
+    [
+      30497,
+      2232,
+      316,
+      538,
+      0
+    ],
+    [
+      135,
+      1,
+      13,
+      1,
+      0
+    ],
+    [
+      476,
+      113,
+      56,
+      45,
+      0
+    ],
+    [
+      1366,
+      1309,
+      67,
+      2299,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "warnings": [
+    "Damage metrics use ground-truth building footprints.",
+    "End-to-end localization-to-classification evaluation is pending.",
+    "Minor and major damage F1 are not usable."
+  ],
+  "limitations": [
+    "The model currently requires request building footprints.",
+    "The xBD PNG training set does not provide a verifiable geospatial transform.",
+    "Damage grading misses the agreed macro-F1 target of 0.60."
+  ]
+}

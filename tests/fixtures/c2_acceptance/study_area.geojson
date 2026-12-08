@@ -1,0 +1,38 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "study_area_id": "c2-acceptance-area"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              116.0,
+              39.9002768
+            ],
+            [
+              116.000936,
+              39.9002768
+            ],
+            [
+              116.000936,
+              39.901
+            ],
+            [
+              116.0,
+              39.901
+            ],
+            [
+              116.0,
+              39.9002768
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

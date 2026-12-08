@@ -1,0 +1,73 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "building_id": "C2-BLD-001",
+        "fixture_only": true
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              116.0001,
+              39.9008
+            ],
+            [
+              116.0002,
+              39.9008
+            ],
+            [
+              116.0002,
+              39.9009
+            ],
+            [
+              116.0001,
+              39.9009
+            ],
+            [
+              116.0001,
+              39.9008
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "building_id": "C2-BLD-002",
+        "fixture_only": true
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              116.0003,
+              39.9007
+            ],
+            [
+              116.0004,
+              39.9007
+            ],
+            [
+              116.0004,
+              39.9008
+            ],
+            [
+              116.0003,
+              39.9008
+            ],
+            [
+              116.0003,
+              39.9007
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": "2.0",
+  "fixture_only": true,
+  "event_id": "c2-acceptance-synthetic",
+  "study_area_id": "c2-acceptance-area",
+  "expected_building_ids": [
+    "C2-BLD-001",
+    "C2-BLD-002"
+  ],
+  "expected_artifact_keys": [
+    "damage_vector",
+    "tile_index",
+    "metadata"
+  ],
+  "damage_classes": [
+    "no-damage",
+    "minor-damage",
+    "major-damage",
+    "destroyed",
+    "un-classified"
+  ],
+  "expected_classes_and_confidence": "capture_from_real_checkpoint"
+}
