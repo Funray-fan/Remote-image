@@ -1,5 +1,7 @@
 # C2 fixed acceptance input
 
+The normalized reference result is `expected_output.json`.
+
 This fixture is synthetic but genuinely georeferenced:
 
 ```text
@@ -42,5 +44,6 @@ outputs/c2_acceptance/c2-acceptance-synthetic/stage2/tile_index.gpkg
 outputs/c2_acceptance/c2-acceptance-synthetic/stage2/metadata.json
 ```
 
-The exact class and confidence values must be captured after running the real
-packaged checkpoint and committed as the expected-output record.
+The real checkpoint has been run on CPU. `expected_output.json` records the
+expected classes, confidence values, run command, environment and reference
+artifact hashes.

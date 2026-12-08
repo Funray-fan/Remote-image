@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sys
 import unittest
+import json
 from pathlib import Path
 
 import numpy as np
@@ -98,6 +99,29 @@ class FinalAdapterTests(unittest.TestCase):
         std = torch.ones((3, 1, 1))
         prepared = adapter._prepare_image(image, 1.0 / 255.0, mean, std)
         self.assertEqual((3, 160, 160), tuple(prepared.shape))
+
+    def test_real_acceptance_expected_output_is_fixed(self) -> None:
+        path = (
+            PACKAGE_ROOT
+            / "tests"
+            / "fixtures"
+            / "c2_acceptance"
+            / "expected_output.json"
+        )
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(2, payload["building_count"])
+        self.assertEqual(
+            ["C2-BLD-001", "C2-BLD-002"],
+            [item["building_id"] for item in payload["expected_buildings"]],
+        )
+        self.assertEqual(
+            ["no-damage", "no-damage"],
+            [item["damage_class"] for item in payload["expected_buildings"]],
+        )
+        self.assertEqual(
+            {"damage_vector", "tile_index", "metadata"},
+            set(payload["expected_artifact_keys"]),
+        )
 
 
 if __name__ == "__main__":

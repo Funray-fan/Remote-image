@@ -17,7 +17,7 @@ post_event.tif
 buildings.geojson
 study_area.geojson
 request.json
-expected_contract.json
+expected_output.json
 ```
 
 The fixture is synthetic and is not evidence of real-world accuracy. It exists
@@ -48,6 +48,6 @@ outputs/c2_acceptance/c2-acceptance-synthetic/stage2/tile_index.gpkg
 outputs/c2_acceptance/c2-acceptance-synthetic/stage2/metadata.json
 ```
 
-After the first successful real-model run, copy the JSON result and artifact
-hashes into the fixed expected-output record. The GeoPackage files remain
-outside Git.
+The real checkpoint has been run successfully on CPU. Expected classes,
+confidence values, run parameters, sizes and reference hashes are recorded in
+`expected_output.json`. GeoPackage files remain outside Git.

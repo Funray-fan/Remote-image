@@ -12,6 +12,7 @@
 - Strict loading verification of the real packaged checkpoint on the GPU server.
 - V2 `DamageModel` adapter with GeoTIFF and footprint input.
 - V2 CLI entry point and georeferenced engineering fixture.
+- Successful real-checkpoint CPU inference and fixed expected-output record.
 
 ## Metrics
 
@@ -30,8 +31,6 @@ end-to-end localization-plus-classification performance.
 ## Not yet delivered
 
 - A real disaster PreparedInputs sample supplied by the data owner.
-- Expected class/confidence values captured from the real checkpoint on the
-  fixed engineering fixture.
 
 These gaps must remain explicit in the pull request. The trained model must not
 be described as a completed end-to-end runtime until they are closed.
