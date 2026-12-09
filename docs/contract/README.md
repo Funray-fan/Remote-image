@@ -15,6 +15,7 @@
 - [阶段出口清单和结果清单模板](STAGE_EXIT_CHECKLIST.md)
 - [阶段二合成 fixture 说明](STAGE2_FIXTURES.md)
 - [C1 第二阶段模型加载与推理](C1_STAGE2.md)
+- [C1 第三阶段正射核查与救援决策编排](C1_STAGE3.md)
 
 历史版本：
 
