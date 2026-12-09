@@ -1,0 +1,18 @@
+{
+  "fixture_only": true,
+  "message": "Synthetic Stage 3 assets; no real disaster data or accuracy claim.",
+  "assets": [
+    {
+      "asset_id": "synthetic_uav_orthophoto",
+      "source_type": "uav_orthomosaic",
+      "license_id": "CC0-1.0",
+      "is_substitute": false
+    },
+    {
+      "asset_id": "stage3_synthetic_asset",
+      "source_type": "synthetic_fixture",
+      "license_id": "CC0-1.0",
+      "is_substitute": false
+    }
+  ]
+}

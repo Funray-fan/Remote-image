@@ -1,0 +1,24 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [500000.0, 4400000.0],
+            [500500.0, 4400000.0],
+            [500500.0, 4400500.0],
+            [500000.0, 4400500.0],
+            [500000.0, 4400000.0]
+          ]
+        ]
+      },
+      "properties": {
+        "study_area_id": "stage3_fixture_area",
+        "fixture_only": true
+      }
+    }
+  ]
+}

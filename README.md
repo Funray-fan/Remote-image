@@ -20,6 +20,17 @@ R2 第一阶段与涿州案例已实现。运行和验证方法见 [R2 运行说
 
 C1 已在 Stage 1 集成基线上实现 v2 模型加载与灾损推理边界：C2 注册模型包加载器后，主流程校验 manifest/权重、合并推理参数、按名称和版本调用适配器，并校验逐建筑结果及 JSON/GeoPackage 产物。接入方式和错误码见 [C1 第二阶段说明](docs/contract/C1_STAGE2.md)。
 
+## C1 第三阶段接入
+
+C1 已提供 `run_stage3(config)` 单一入口，固定编排正射接入、人工核查导入、核查前决策、道路状态更新、核查后决策、前后比较和可选图层清单，并写出符合 v2 `PipelineRunResult` 的 `summary.json`。配置方式、产物与错误处理见 [C1 第三阶段说明](docs/contract/C1_STAGE3.md)。
+
+合成端到端命令：
+
+```powershell
+$env:PYTHONPATH = "src;."
+python -m remote_image.workflows.stage3 --config configs/c1-stage3.example.json
+```
+
 ## 设计原则
 
 - 核心系统不绑定某一个深度学习模型、拼接软件或影像平台。
