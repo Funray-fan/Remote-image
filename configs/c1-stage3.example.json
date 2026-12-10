@@ -1,0 +1,61 @@
+{
+  "schema_version": "2.0",
+  "event_id": "stage3_synthetic",
+  "stage": "stage3",
+  "study_area": {
+    "identifier": "stage3_fixture_area",
+    "boundary": "tests/fixtures/stage3_synthetic/study_area.geojson",
+    "coordinate_reference_system": "EPSG:4326"
+  },
+  "asset_catalog": "tests/fixtures/stage3_synthetic/assets.json",
+  "module_configs": {
+    "orthophoto": {
+      "callable": "remote_image.testing.stage3:synthetic_orthophoto",
+      "kwargs": {
+        "event_id": "$config.event_id",
+        "study_area_id": "$config.study_area.identifier",
+        "output_dir": "$run.output_dir"
+      }
+    },
+    "review": {
+      "callable": "remote_image.testing.stage3:synthetic_review",
+      "kwargs": {
+        "output_dir": "$run.output_dir"
+      }
+    },
+    "before_decision": {
+      "callable": "remote_image.testing.stage3:synthetic_before_decision",
+      "kwargs": {
+        "output_dir": "$run.output_dir"
+      }
+    },
+    "road_state_update": {
+      "callable": "remote_image.testing.stage3:synthetic_road_state_update",
+      "kwargs": {
+        "output_dir": "$run.output_dir",
+        "review": "$step.review"
+      }
+    },
+    "after_decision": {
+      "callable": "remote_image.testing.stage3:synthetic_after_decision",
+      "kwargs": {
+        "output_dir": "$run.output_dir",
+        "road_state_update": "$step.road_state_update"
+      }
+    },
+    "comparison": {
+      "callable": "remote_image.testing.stage3:synthetic_comparison",
+      "kwargs": {
+        "before": "$step.before_decision",
+        "after": "$step.after_decision"
+      }
+    },
+    "map": {
+      "callable": "remote_image.testing.stage3:synthetic_map",
+      "kwargs": {
+        "output_dir": "$run.output_dir"
+      }
+    }
+  },
+  "output_dir": "outputs"
+}

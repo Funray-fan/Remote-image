@@ -1,0 +1,11 @@
+{
+  "fixture_only": true,
+  "assets": [
+    {
+      "asset_id": "synthetic-image",
+      "path": "tests/fixtures/stage2_synthetic/optical_post.tif",
+      "source_type": "satellite",
+      "is_substitute": true
+    }
+  ]
+}

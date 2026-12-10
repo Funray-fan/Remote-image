@@ -16,6 +16,7 @@ import re
 import struct
 import zlib
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
@@ -37,6 +38,7 @@ class MapLayer:
     time: str | None = None
     palette: Mapping[str, str] | None = None
     color_property: str | None = None
+    source_layer: str | None = None
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -231,7 +233,13 @@ def _identifier(properties: Mapping[str, Any], feature: Mapping[str, Any], fallb
     return feature.get("id", fallback)
 
 
-def _read_vector_collection(path: Path) -> dict[str, Any]:
+def _vector_json_default(value: Any) -> str:
+    if isinstance(value, date):
+        return value.isoformat()
+    raise TypeError(f"无法序列化矢量属性类型：{type(value).__name__}")
+
+
+def _read_vector_collection(path: Path, source_layer: str | None = None) -> dict[str, Any]:
     if path.suffix.lower() in {".geojson", ".json"}:
         data = _read_json(path)
     elif path.suffix.lower() == ".gpkg":
@@ -242,13 +250,13 @@ def _read_vector_collection(path: Path) -> dict[str, Any]:
                 "读取 GeoPackage 需要 GIS 依赖，请安装项目可选依赖：python -m pip install -e '.[gis]'"
             ) from exc
         try:
-            frame = gpd.read_file(path)
+            frame = gpd.read_file(path, layer=source_layer)
         except Exception as exc:
             raise VisualizationInputError(f"无法读取 GeoPackage：{path} ({exc})") from exc
         if frame.crs is None:
             raise VisualizationInputError(f"GeoPackage 图层缺少 CRS：{path}")
         try:
-            data = json.loads(frame.to_crs("EPSG:4326").to_json(drop_id=True))
+            data = json.loads(frame.to_crs("EPSG:4326").to_json(drop_id=True, default=_vector_json_default))
         except Exception as exc:
             raise VisualizationInputError(f"无法将 GeoPackage 转为 EPSG:4326：{path} ({exc})") from exc
     else:
@@ -282,7 +290,7 @@ def _coordinates(geometry: Mapping[str, Any]) -> Iterable[tuple[float, float]]:
 
 
 def _feature_collection(layer: MapLayer) -> dict[str, Any]:
-    data = _read_vector_collection(layer.path)
+    data = _read_vector_collection(layer.path, layer.source_layer)
     if (
         layer.path.suffix.lower() != ".gpkg"
         and layer.crs
@@ -449,6 +457,7 @@ def render_map(
     *,
     vector_features: Mapping[str, Iterable[dict[str, Any]]] | None = None,
     interactive: bool = False,
+    max_raster_side_px: int = 512,
 ) -> str:
     """Render visible local vector/raster assets as a self-contained SVG map."""
     layers = list(layers)
@@ -482,7 +491,7 @@ def render_map(
                 layer_features.append(feature)
             features_by_layer[layer.id] = layer_features
         elif layer.kind == "raster":
-            payload, raster_bounds = _raster_payload(layer)
+            payload, raster_bounds = _raster_payload(layer, max_raster_side_px)
             raster_data[layer.id] = (payload, raster_bounds)
             west, south, east, north = raster_bounds
             bounds_points.extend([(west, south), (east, north)])

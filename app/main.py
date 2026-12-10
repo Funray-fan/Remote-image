@@ -494,8 +494,14 @@ def show_stage2() -> None:
 
 def main() -> None:
     st.set_page_config(page_title="Remote Image | 遥感灾情地图", layout="wide")
-    stage = st.sidebar.radio("工作阶段", ["阶段一 · 洪水影响", "阶段二 · 建筑灾损"])
-    if stage.startswith("阶段二"):
+    stage = st.sidebar.radio("工作阶段", [
+        "阶段一 · 洪水影响", "阶段二 · 建筑灾损", "阶段三 · 核查与救援",
+    ])
+    if stage.startswith("阶段三"):
+        from app.stage3 import show_stage3
+
+        show_stage3(REPOSITORY_ROOT, _show_map)
+    elif stage.startswith("阶段二"):
         show_stage2()
     else:
         show_stage1()
