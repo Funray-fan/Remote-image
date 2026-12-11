@@ -1,4 +1,8 @@
-"""R1 数据登记和预处理接口。算法实现由 R1 在这些边界内补充。"""
+"""R1 数据登记和预处理接口。算法实现由 R1 在这些边界内补充。
+
+资产登记、状态更新与按研究区裁切已在 ``ortho.py`` 实现（阶段三 R1），
+此处只做契约签名到实现的绑定；SAR 预处理和栅格配准仍等待对应阶段补齐。
+"""
 
 from pathlib import Path
 
@@ -7,14 +11,15 @@ from remote_image.core.contracts import (
     RasterValidationReport, ResamplingName, SARPreparedAsset,
     SARPreprocessSpec, StudyArea,
 )
+from remote_image.modules.data import ortho as _ortho
 
 
 def register_asset(asset: RasterAsset, record: AssetRecord, catalog: Path) -> AssetRecord:
-    raise NotImplementedError("R1: 将资产与来源记录写入 catalog")
+    return _ortho.register_asset(asset, record, catalog)
 
 
 def update_asset_status(catalog: Path, asset_id: str, status: AssetStatus, note: str | None = None) -> AssetRecord:
-    raise NotImplementedError("R1: 更新资产状态并保留变更说明")
+    return _ortho.update_asset_status(catalog, asset_id, status, note)
 
 
 def validate_raster(asset: RasterAsset, area: StudyArea, required_bands: tuple[str, ...] = ()) -> RasterValidationReport:
@@ -34,4 +39,4 @@ def prepare_model_inputs(pre: RasterAsset | None, post: RasterAsset, area: Study
 
 
 def clip_to_area(asset: RasterAsset, area: StudyArea, target_crs: str, output_path: Path, resampling: ResamplingName) -> RasterAsset:
-    raise NotImplementedError("R1: 裁切并登记新的栅格资产")
+    return _ortho.clip_to_area(asset, area, target_crs, output_path, resampling)

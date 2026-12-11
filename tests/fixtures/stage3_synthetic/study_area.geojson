@@ -1,0 +1,40 @@
+{
+  "type": "FeatureCollection",
+  "name": "stage3_synthetic_area",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "stage3_synthetic_area",
+        "synthetic": true
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              117.00009338099667,
+              39.74970929482575
+            ],
+            [
+              117.00037352398671,
+              39.749709294262345
+            ],
+            [
+              117.00037352466794,
+              39.749835436962144
+            ],
+            [
+              117.00009338116699,
+              39.74983543752556
+            ],
+            [
+              117.00009338099667,
+              39.74970929482575
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
