@@ -6,8 +6,10 @@ from remote_image.core.contracts import OrthomosaicQualityReport, OrthomosaicReq
 
 
 def build_orthomosaic(request: OrthomosaicRequest) -> RasterAsset:
-    raise NotImplementedError("R3: 调用已选定的摄影测量引擎生成正射 GeoTIFF")
+    from . import stage3 as _stage3
+    return _stage3.build_orthomosaic(request)
 
 
 def check_orthomosaic(asset: RasterAsset, check_points: Path | None, target_crs: str, min_coverage: float) -> OrthomosaicQualityReport:
-    raise NotImplementedError("R3: 检查覆盖、空洞、叠合和可验证的定位精度")
+    from . import stage3 as _stage3
+    return _stage3.check_orthomosaic(asset, check_points, target_crs, min_coverage)

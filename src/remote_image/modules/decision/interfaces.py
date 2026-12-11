@@ -36,16 +36,20 @@ def validate_network(roads_path: Path, spec: NetworkSpec) -> NetworkReport:
 
 
 def build_road_graph(roads_path: Path, spec: NetworkSpec) -> RoadGraph:
-    raise NotImplementedError("R3: 生成可跨进程交接的节点和边文件")
+    from . import stage3 as _stage3
+    return _stage3.build_road_graph(roads_path, spec)
 
 
 def update_road_states(base_states: Path, review: ReviewResult, as_of: datetime, output_path: Path) -> RoadStateUpdateResult:
-    raise NotImplementedError("R3: 使用有证据且有效的核查记录更新道路状态")
+    from . import stage3 as _stage3
+    return _stage3.update_road_states(base_states, review, as_of, output_path)
 
 
 def plan_routes(request: DecisionRequest) -> RouteResult:
-    raise NotImplementedError("R3: 排除确认阻断边并按未知策略计算候选路线")
+    from . import stage3 as _stage3
+    return _stage3.plan_routes(request)
 
 
 def rank_priority_areas(request: DecisionRequest, routes: RouteResult) -> PriorityResult:
-    raise NotImplementedError("R3: 在固定1km格网上汇总损毁、人口与可达性")
+    from . import stage3 as _stage3
+    return _stage3.rank_priority_areas(request, routes)
