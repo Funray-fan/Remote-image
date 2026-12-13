@@ -39,16 +39,20 @@ def check_damage_geography(
 
 
 def create_review_layer(ortho: RasterAsset, buildings: Path, roads: Path | None, spec: ReviewSpec, output_path: Path) -> ReviewTemplate:
-    raise NotImplementedError("R2: 分层抽取有限建筑和道路，生成空白核查模板")
+    from .review import create_review_layer as implementation
+    return implementation(ortho, buildings, roads, spec, output_path)
 
 
 def ingest_review(review_file: Path, event_id: str, reviewer_id: str) -> ReviewResult:
-    raise NotImplementedError("R2: 导入人工填写结果，不把模板当成结论")
+    from .review import ingest_review as implementation
+    return implementation(review_file, event_id, reviewer_id)
 
 
 def qa_review(review: ReviewResult, ortho: RasterAsset, buildings: Path, roads: Path | None, snap_tolerance_m: float) -> ReviewQAReport:
-    raise NotImplementedError("R2: 检查核查位置、证据、有效期和冲突")
+    from .review import qa_review as implementation
+    return implementation(review, ortho, buildings, roads, snap_tolerance_m)
 
 
 def join_uav_review(buildings: Path, roads: Path | None, review: ReviewResult, snap_tolerance_m: float, output_dir: Path) -> ReviewResult:
-    raise NotImplementedError("R2: 关联对象并输出 review_layer 与 road_state_updates")
+    from .review import join_uav_review as implementation
+    return implementation(buildings, roads, review, snap_tolerance_m, output_dir)
