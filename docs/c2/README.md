@@ -35,3 +35,11 @@ Macro F1 damage4:      0.4006
 $env:PYTHONPATH = "$PWD\src"
 python -m unittest discover -s tests/unit/c2 -p "test_*.py" -v
 ```
+
+## 阶段三无人机门禁
+
+`remote_image.modules.damage.check_applicability(manifest, asset)` 按传感器、
+波段、分辨率和时相生成 v2 `ApplicabilityReport`。
+`predict_uav(request, options)` 只在报告明确为 `applicable` 时调用阶段二模型；
+不适用或无法验证时在推理前终止。替代样例会保留 `is_substitute=true` 和
+精度免责声明。详见 [阶段三适用性门禁](stage3_uav_applicability.md)。

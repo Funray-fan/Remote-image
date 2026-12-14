@@ -1,4 +1,4 @@
-"""C2 数据集、训练、评估、打包和推理接口。"""
+"""C2 数据集、训练、评估、打包、推理和阶段三无人机门禁接口。"""
 
 from pathlib import Path
 
@@ -6,6 +6,13 @@ from remote_image.core.contracts import (
     ApplicabilityReport, ClassMap, DamageRequest, DamageResult, DatasetBundle,
     DatasetManifest, DatasetSplit, EvaluationReport, InferenceOptions,
     ModelArtifact, ModelInputSpec, ModelManifest, RasterAsset, TrainingConfig,
+)
+from .uav import (
+    UavInferenceDisabled,
+    UavManifestResolutionError,
+    check_applicability as _check_uav_applicability,
+    predict_uav as _predict_uav,
+    register_uav_manifest,
 )
 
 
@@ -29,9 +36,32 @@ def predict(request: DamageRequest, options: InferenceOptions) -> DamageResult:
     raise NotImplementedError("C2: 输出逐建筑 damage_vector、tile_index 和元数据")
 
 
-def check_applicability(asset: RasterAsset, manifest: ModelManifest) -> ApplicabilityReport:
-    raise NotImplementedError("C2: 检查无人机影像是否满足该模型输入条件")
+def check_applicability(
+    manifest: ModelManifest,
+    asset: RasterAsset,
+) -> ApplicabilityReport:
+    """按传感器、波段、分辨率和时相生成无人机模型适用性报告。"""
+
+    # Accept the previous stub's argument order while exposing the v1.6 order.
+    if isinstance(manifest, RasterAsset) and hasattr(asset, "input_spec"):
+        manifest, asset = asset, manifest
+    return _check_uav_applicability(manifest, asset)
 
 
-def predict_uav(request: DamageRequest, options: InferenceOptions) -> DamageResult:
-    raise NotImplementedError("C2: 仅在适用性通过后执行可选无人机模型辅助")
+def predict_uav(
+    request: DamageRequest,
+    options: InferenceOptions,
+    *,
+    manifest: ModelManifest | None = None,
+    predictor=None,
+    project_root: str | Path | None = None,
+) -> DamageResult:
+    """仅在适用性明确通过后执行无人机模型辅助。"""
+
+    return _predict_uav(
+        request,
+        options,
+        manifest=manifest,
+        predictor=predictor,
+        project_root=project_root,
+    )
