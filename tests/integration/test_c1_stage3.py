@@ -61,17 +61,21 @@ class C1Stage3Tests(unittest.TestCase):
         self.assertEqual([item["name"] for item in run_report["steps"]], list(STAGE3_STEPS))
         self.assertTrue(all(item["status"] == "pass" for item in run_report["steps"]))
         self.assertTrue(comparison["inputs_and_parameters_match"])
-        self.assertEqual(comparison["newly_reachable_goal_ids"], ["shelter-1"])
+        self.assertEqual(comparison["comparable_pairs"], [["base", "shelter"]])
 
         expected_keys = {
             "orthophoto",
+            "orthomosaic_asset",
             "ortho_quality",
+            "review_result",
             "review.review_result",
             "review.review_qa",
             "before_decision.routes",
+            "before_decision",
             "before_decision.priority_areas",
             "road_state_update.effective_road_states",
             "after_decision.routes",
+            "after_decision",
             "after_decision.priority_areas",
             "decision_comparison",
             "layer_manifest",

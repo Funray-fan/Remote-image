@@ -1,6 +1,6 @@
 # C1 第三阶段：正射核查与救援决策编排
 
-本实现堆叠于 `feature/c1-stage2-model-runtime`，继承 Stage 1/2 的 v2.0 公共契约，不修改 `core/contracts.py` 或 `schemas/v2/` 字段。C1 负责固定顺序、接口校验和摘要，不实现正射拼接、人工判读、路网或优先区算法。
+此版本将 C1 阶段三编排接入 `integration/stage2`，采用现有 v2.0 公共契约。业务步骤由各模块的 callable 提供，C1 负责顺序、接口校验、交接文件与摘要。
 
 ## 公共入口
 
@@ -60,11 +60,12 @@ python -m remote_image.workflows.stage3 --config configs/c1-stage3.example.json
 
 - `summary.json`：严格符合 `PipelineRunResult` v2 schema；
 - `run_report.json`：步骤顺序、耗时、错误和警告；
+- `orthomosaic_asset.json`、`review_result.json`、`before_decision.json`、`after_decision.json`：地图使用的 v2 资产与结果描述，保留源模块文件；
 - `decision_comparison.json`：序列化后的 `DecisionComparison`；
 - `ortho_quality.json`、`road_state_report.json`：将模块质量报告落到运行目录；
 - `layer_manifest.json`：`map` 步骤启用时由 C1 序列化。
 
-模块产物通过 `artifacts` 和 `reports` 统一登记。项目内路径使用相对路径；外部共享文件使用 URI。`summary.json` 不记录本机绝对文件路径。
+模块产物通过 `artifacts` 和 `reports` 统一登记。C1 写出的清单与结果描述均按项目根目录解析路径。路线结果等业务模块自己写出的描述按该描述所在目录解析。网页的本地模式从项目目录读取文件。
 
 运行状态含义：
 
@@ -87,7 +88,7 @@ C1 在阶段边界检查：
 
 ## 合成验收
 
-`configs/c1-stage3.example.json`、`remote_image.testing.stage3` 和 `tests/fixtures/stage3_synthetic/` 只验证接口与流程，不包含真实无人机影像、真实核查结果或救援收益。示例运行应为 `partial`，并明确显示合成限制。
+`configs/c1-stage3.example.json` 使用阶段二合成 RGB GeoTIFF 作为替代影像，核查、路线和评分采用预设 GeoJSON。示例输出 `partial`，用于接口、地图和流程验收。真实案例的效果验收需要实地数据及各业务模块产物。
 
 ```powershell
 $env:PYTHONPATH = "src;."

@@ -28,6 +28,8 @@ python scripts/generate_contract_schemas.py --check
 
 阶段三可以先开展正射影像接入、人工核查流程、路网质检和同一组端点的路线前后对比，可用阶段一数据或明确标记的合成数据验证工程流程。若阶段三验收使用模型灾损结果来确定重点区，则需先补齐阶段二真实推理和质检，并保留模型误差与人工核查记录。参见 [阶段三出口清单](contract/STAGE_EXIT_CHECKLIST.md#阶段三-无人机核查与救援分析)。
 
+当前网页可运行和查看阶段三合成样例，命令行与网页消费同一格式的运行清单。复跑方法见 [阶段三地图说明](c3/stage3.md)。
+
 ## 真实数据与模型到位后的接入顺序
 
 1. **R1** 提供验收签收的灾前后光学影像、事件标识、研究区和地理参考，以数据清单记录来源与许可。[当前 xBD 筛查记录](https://github.com/Funray-fan/Remote-image/blob/docs/r1-public-handoff-20261115/docs/data/R1_PUBLIC_HANDOFF.md)仍处于质量暂缓状态。

@@ -356,43 +356,46 @@ def _validate_step_output(
             raise TypeError("orthophoto 必须返回 OrthophotoHandoff")
         validate_contract(asset)
         validate_contract(quality_report)
-        _require_file(asset.path, "orthophoto.asset.path")
-        for key, path in quality_report.artifacts.items():
-            _require_file(path, f"orthophoto.quality_report.artifacts.{key}", base=output_dir)
+        asset_path = _require_file(asset.path, "orthophoto.asset.path", base=output_dir)
+        footprint = _require_file(asset.footprint, "orthophoto.asset.footprint", base=output_dir) if asset.footprint else None
+        quality_paths = _require_artifacts(quality_report.artifacts, (), role, base=output_dir)
         if asset.source_type not in {"uav_orthomosaic", "public_orthomosaic"} and not asset.is_substitute:
             raise ValueError("正射接入必须使用无人机/公开正射，或明确标记 is_substitute=true")
         if quality_report.status == "fail":
             raise ValueError("正射质量报告为 fail")
-        return output
+        return OrthophotoHandoff(
+            replace(asset, path=asset_path, footprint=footprint),
+            replace(quality_report, artifacts=quality_paths),
+        )
 
     if role == "review":
         if not isinstance(output, ReviewResult):
             raise TypeError("review 必须返回 ReviewResult")
         validate_contract(output)
         _validate_result_meta(output.meta, config)
-        _require_artifacts(output.artifacts, ("review_result", "review_qa"), role, base=output_dir)
-        _validate_review_qa(output.artifacts["review_qa"], output_dir)
-        return output
+        paths = _require_artifacts(output.artifacts, ("review_result", "review_qa"), role, base=output_dir)
+        _validate_review_qa(paths["review_qa"], output_dir)
+        return replace(output, artifacts=paths)
 
     if role in {"before_decision", "after_decision"}:
         if not isinstance(output, DecisionResult):
             raise TypeError(f"{role} 必须返回 DecisionResult")
         validate_contract(output)
         _validate_result_meta(output.meta, config)
-        _require_artifacts(output.artifacts, ("routes", "priority_areas"), role, base=output_dir)
-        return output
+        paths = _require_artifacts(output.artifacts, ("routes", "priority_areas"), role, base=output_dir)
+        return replace(output, artifacts=paths)
 
     if role == "road_state_update":
         if not isinstance(output, RoadStateUpdateResult):
             raise TypeError("road_state_update 必须返回 RoadStateUpdateResult")
         validate_contract(output)
-        _require_file(output.effective_states_path, "road_state_update.effective_states_path")
-        _require_file(output.changes_path, "road_state_update.changes_path")
-        for key, path in output.report.artifacts.items():
-            _require_file(path, f"road_state_update.report.artifacts.{key}", base=output_dir)
+        effective = _require_file(output.effective_states_path, "road_state_update.effective_states_path", base=output_dir)
+        changes = _require_file(output.changes_path, "road_state_update.changes_path", base=output_dir)
+        report_paths = _require_artifacts(output.report.artifacts, (), role, base=output_dir)
         if output.report.status == "fail":
             raise ValueError("道路状态更新报告为 fail")
-        return output
+        return replace(output, effective_states_path=effective, changes_path=changes,
+                       report=replace(output.report, artifacts=report_paths))
 
     if role == "comparison":
         if not isinstance(output, DecisionComparison):
@@ -420,9 +423,10 @@ def _validate_step_output(
         validate_contract(output)
         if output.event_id != config.event_id:
             raise ValueError("图层清单事件与配置不一致")
-        for layer in output.layers:
-            _require_file(layer.path, f"map.layers.{layer.layer_id}.path", base=output_dir)
-        return output
+        layers = tuple(replace(layer, path=_require_file(
+            layer.path, f"map.layers.{layer.layer_id}.path", base=output_dir,
+        )) for layer in output.layers)
+        return replace(output, layers=layers)
 
     raise ValueError(f"未知 Stage 3 步骤：{role}")
 
@@ -440,12 +444,11 @@ def _require_artifacts(
     role: str,
     *,
     base: Path | None = None,
-) -> None:
+) -> dict[str, Path]:
     missing = [name for name in required if name not in artifacts]
     if missing:
         raise ValueError(f"{role} 缺少产物：{', '.join(missing)}")
-    for name, path in artifacts.items():
-        _require_file(path, f"{role}.{name}", base=base)
+    return {name: _require_file(path, f"{role}.{name}", base=base) for name, path in artifacts.items()}
 
 
 def _require_file(path: str | Path, label: str, *, base: Path | None = None) -> Path:
@@ -489,6 +492,13 @@ def _materialize_step(
         }
         _write_json(quality_path, payload)
         artifacts["orthophoto"] = asset.path
+        asset_path = output_dir / "orthomosaic_asset.json"
+        asset_payload = to_payload(asset)
+        asset_payload["path"] = _public_location(asset.path, project_root)
+        if asset.footprint:
+            asset_payload["footprint"] = _public_location(asset.footprint, project_root)
+        _write_json(asset_path, asset_payload)
+        artifacts["orthomosaic_asset"] = asset_path
         artifacts["ortho_quality"] = quality_path
         reports["orthophoto_quality"] = quality_path
         return
@@ -498,6 +508,7 @@ def _materialize_step(
         assert isinstance(review, ReviewResult)
         for key, path in review.artifacts.items():
             artifacts[f"review.{key}"] = Path(path)
+        artifacts["review_result"] = _write_spatial_result(output_dir / "review_result.json", review, project_root)
         reports["review_qa"] = Path(review.artifacts["review_qa"])
         return
 
@@ -506,6 +517,8 @@ def _materialize_step(
         assert isinstance(decision, DecisionResult)
         for key, path in decision.artifacts.items():
             artifacts[f"{role}.{key}"] = Path(path)
+        result_path = output_dir / f"{role}.json"
+        artifacts[role] = _write_spatial_result(result_path, decision, project_root)
         return
 
     if role == "road_state_update":
@@ -515,6 +528,7 @@ def _materialize_step(
         artifacts[f"{role}.changes"] = update.changes_path
         report_path = output_dir / "road_state_report.json"
         payload = to_payload(update.report)
+        payload["metrics"]["as_of"] = update.as_of.isoformat()
         payload["artifacts"] = {
             key: _public_location(Path(value), project_root)
             for key, value in payload["artifacts"].items()
@@ -528,11 +542,8 @@ def _materialize_step(
         assert isinstance(comparison, DecisionComparison)
         comparison_path = output_dir / "decision_comparison.json"
         payload = to_payload(comparison)
-        for snapshot_name in ("before", "after"):
-            snapshot = payload[snapshot_name]
-            snapshot["decision_result_path"] = _public_location(
-                Path(snapshot["decision_result_path"]), project_root
-            )
+        for phase in ("before", "after"):
+            payload[phase]["decision_result_path"] = _public_location(artifacts[f"{phase}_decision"], project_root)
         _write_json(comparison_path, payload)
         artifacts["decision_comparison"] = comparison_path
         return
@@ -549,6 +560,12 @@ def _materialize_step(
         return
 
 
+def _write_spatial_result(path: Path, result: ReviewResult | DecisionResult, project_root: Path) -> Path:
+    payload = to_payload(result)
+    payload["artifacts"] = {key: _public_location(value, project_root) for key, value in result.artifacts.items()}
+    return _write_json(path, payload)
+
+
 def _output_warnings(role: str, output: object) -> list[str]:
     warnings: list[str] = []
     meta = getattr(output, "meta", None)
@@ -560,8 +577,6 @@ def _output_warnings(role: str, output: object) -> list[str]:
         warnings.extend(quality_report.warnings)
         if asset.is_substitute:
             warnings.append("正射接入使用替代影像，绝对定位精度与真实性需评审。")
-    elif isinstance(output, ReviewResult):
-        warnings.append("人工核查结果由合成适配器导入，不代表真实灾区判读。")
     elif isinstance(output, RoadStateUpdateResult):
         warnings.extend(output.report.warnings)
         if output.accepted_count == 0:
