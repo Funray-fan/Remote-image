@@ -20,8 +20,9 @@ gis = [
     "geopandas>=0.14",
     "pyogrio>=0.7",
 ]
+optical = ["torch>=2.3", "torchvision>=0.18", "Pillow>=10"]
 ui = [
-    "streamlit>=1.41,<2",
+    "streamlit>=1.51,<2",
 ]
 dev = [
     "pytest>=8.0",

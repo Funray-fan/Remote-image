@@ -80,7 +80,9 @@ def build_road_graph(roads_path, spec):
             edges.append(dict(edge_id=f"{source_id}:{part_index}", source_edge_id=source_id,
                 from_node=start, to_node=end, one_way=bool(spec.direction_field and str(row[spec.direction_field]) in spec.one_way_values),
                 speed_kmh=float(speed), length_m=geometry.length, status=status,
-                confirmation=str(row.get("confirmation", "unconfirmed")), geometry=geometry))
+                confirmation=str(row.get("confirmation", "unconfirmed")),
+                observed_at=_text(row.get("observed_at")) or None,
+                expires_at=_text(row.get("expires_at")) or None, geometry=geometry))
     output = Path(roads_path).parent / ("r3_graph_" + uuid4().hex)
     nodes_path = _save(nodes, output / "nodes.gpkg", spec.crs, ["node_id", "geometry"])
     edges_path = _save(edges, output / "edges.gpkg", spec.crs, list(edges[0]))

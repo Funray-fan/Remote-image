@@ -105,12 +105,16 @@ def _detail(event_id: str, layers, handle, phase: str) -> None:
 def show_stage3(root: Path, show_map) -> None:
     st.title("无人机核查与救援分析")
     with st.sidebar:
-        mode = st.radio("阶段三数据", ["合成演示", "本地运行结果"], key="s3-mode")
+        mode = st.radio("阶段三数据", ["合成演示", "道路核查与重算", "本地运行结果"], key="s3-mode")
         path_value, reload_case = "", False
         if mode == "本地运行结果":
             path_value = st.text_input("阶段三运行清单", placeholder="outputs/<event_id>/stage3/summary.json",
                                        key="s3-path")
             reload_case = st.button("重新加载运行结果")
+    if mode == "道路核查与重算":
+        from app.live_review import live_review
+        live_review(root)
+        return
     if mode == "本地运行结果" and not path_value.strip():
         st.info("请在侧栏填写阶段三运行清单的路径。")
         return

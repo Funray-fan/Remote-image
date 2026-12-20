@@ -179,6 +179,8 @@ class Stage2VisualizationTests(unittest.TestCase):
 
         app = AppTest.from_file(str(ROOT / "app/main.py")).run(timeout=30)
         app.radio[0].set_value("阶段二 · 建筑灾损").run(timeout=30)
+        assert app.radio[1].value == "本地影像测试"
+        app.radio[1].set_value("合成演示").run(timeout=30)
         self.assertFalse(app.exception)
         self.assertFalse(app.error)
         frames = app.get("iframe")

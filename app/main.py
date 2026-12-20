@@ -215,9 +215,9 @@ def show_stage1() -> None:
 
 def show_stage2() -> None:
     st.title("建筑灾损评估地图")
-    st.caption("阶段二 · 光学遥感逐建筑结果 · 离线展示")
+    st.caption("阶段二 · 双时相光学影像 · 逐建筑分析")
     with st.expander("C2 已训练模型包检查"):
-        st.caption("检查本地权重哈希、CPU 严格加载和合成张量输出。真实影像推理需配套适配器与固定验收样例。")
+        st.caption("检查本地权重哈希、CPU 严格加载和合成张量输出。在侧栏选择本地影像测试可运行双时相模型。")
         if st.button("检查本地 C2 权重"):
             from remote_image.workflows.model_check import check_c2_package
 
@@ -231,7 +231,12 @@ def show_stage2() -> None:
     qa_panel = st.container()
     with st.sidebar:
         st.header("阶段二数据")
-        source = st.radio("数据来源", ["合成演示", "本地推理结果", "C1 合成联调"])
+        source = st.radio("数据来源", ["本地影像测试", "合成演示", "本地推理结果", "C1 合成联调"])
+    if source == "本地影像测试":
+        from app.local_input import optical
+        optical(REPOSITORY_ROOT)
+        return
+    with st.sidebar:
         sample = source == "合成演示"
         runtime_demo = source == "C1 合成联调"
         model_value = ""

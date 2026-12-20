@@ -50,6 +50,8 @@ def test_c1_v2_output_in_stage1_and_stage2_navigation(tmp_path):
     assert not app.exception and not app.error
     assert "way:1" in app.get("iframe")[0].proto.srcdoc
     app.radio[0].set_value("阶段二 · 建筑灾损").run(timeout=30)
+    assert app.radio[1].value == "本地影像测试"
+    app.radio[1].set_value("合成演示").run(timeout=30)
     assert not app.exception and not app.error
     assert "DEMO-004" in app.get("iframe")[0].proto.srcdoc
     app.radio[0].set_value("阶段一 · 洪水影响").run(timeout=30)

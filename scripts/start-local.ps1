@@ -10,7 +10,7 @@ if (-not (Test-Path $runtime)) { throw '请先运行 scripts/setup-local.ps1。'
 $env:PYTHONUTF8 = '1'
 $env:MKL_THREADING_LAYER = 'SEQUENTIAL'
 $env:OMP_NUM_THREADS = '1'
-$env:PYTHONPATH = Join-Path $projectRoot 'src'
+$env:PYTHONPATH = "$projectRoot\src;$projectRoot"
 New-Item -ItemType Directory -Force work/temp | Out-Null
 $env:TEMP = Join-Path $projectRoot 'work/temp'
 $env:TMP = $env:TEMP
@@ -23,7 +23,14 @@ $url = "http://127.0.0.1:$Port"
 if ($Restart -and (Test-Path work/server.pid)) {
     $serverProcessId = [int](Get-Content work/server.pid)
     $existing = Get-Process -Id $serverProcessId -ErrorAction SilentlyContinue
-    if ($existing -and $existing.Path -eq $runtime) { Stop-Process -Id $serverProcessId }
+    if ($existing -and $existing.Path -eq $runtime) {
+        # Windows venv launches a child interpreter which owns the listening socket.
+        $children = Get-CimInstance Win32_Process -Filter "ParentProcessId=$serverProcessId" |
+            Where-Object { $_.Name -eq 'python.exe' -and $_.CommandLine.Contains($runtime) -and
+                $_.CommandLine.Contains('streamlit run app/main.py') -and $_.CommandLine.Contains("--server.port $Port ") }
+        foreach ($child in $children) { Stop-Process -Id $child.ProcessId }
+        if ($children) { $existing.WaitForExit(3000) | Out-Null }
+    }
 }
 $running = $false
 try { $running = (Invoke-WebRequest "$url/_stcore/health" -TimeoutSec 2 -UseBasicParsing).Content -eq 'ok' } catch { }

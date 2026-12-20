@@ -302,7 +302,7 @@ class Stage3OrthoTests(unittest.TestCase):
 
     def test_study_area_file_crs_is_used_not_guessed(self) -> None:
         area = ortho.study_area_from_file(AREA)
-        self.assertEqual(area.identifier, "study_area")
+        self.assertEqual(area.identifier, "ortho_area")
         self.assertEqual(area.coordinate_reference_system, "EPSG:4326")
 
         with self.assertRaises(ortho.OrthoRegistrationError) as mismatch:

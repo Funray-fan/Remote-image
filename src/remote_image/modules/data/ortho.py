@@ -502,11 +502,8 @@ def clip_to_area(
             target_crs=target_crs,
             same_crs=same_crs,
             window_size=(int(window.width), int(window.height)),
-            window_bounds=gis["transform_bounds"](
-                dataset.crs, target_crs,
-                *gis["rasterio"].windows.bounds(window, dataset.transform),
-                densify_pts=21,
-            ),
+            # calculate_default_transform expects bounds in the source CRS.
+            window_bounds=gis["rasterio"].windows.bounds(window, dataset.transform),
             gis=gis,
         )
 

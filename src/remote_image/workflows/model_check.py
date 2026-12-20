@@ -8,7 +8,7 @@ from remote_image.modules.damage.packaging import sha256_file
 
 def check_c2_package(project_root: Path) -> dict:
     root = project_root.resolve()
-    manifest_path = root / "models/manifests/damage-two-stage-hierarchical-r50-v1.json"
+    manifest_path = root / "models/manifests/damage-two-stage-hierarchical-r50-v2.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     weights = (root / manifest["weights_path"]).resolve()
     if not weights.is_relative_to(root):

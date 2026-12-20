@@ -9,9 +9,9 @@ $env:TMP = $env:TEMP
 & $Python -m venv --system-site-packages .venv
 if ($LASTEXITCODE -ne 0) { throw 'Python 环境创建失败，请指定可用的 Anaconda python.exe。' }
 $runtime = Join-Path $projectRoot '.venv/Scripts/python.exe'
-& $runtime -c "import streamlit,rasterio,geopandas,scipy,jsonschema,pytest"
+& $runtime -c "import streamlit,rasterio,geopandas,scipy,jsonschema,pytest,networkx,torch,torchvision,PIL"
 if ($LASTEXITCODE -ne 0) {
-    & $runtime -m pip install -e '.[r2,ui,dev]'
+    & $runtime -m pip install -e '.[r2,r3,ui,dev,optical]'
 } else {
     & $runtime -m pip install --no-build-isolation --no-deps -e .
 }
