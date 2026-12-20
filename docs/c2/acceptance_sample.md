@@ -1,35 +1,53 @@
 # Fixed acceptance sample
 
-The current damage classifier requires building footprints. Two images alone
-are insufficient.
+The damage classifier requires pre-event imagery, post-event imagery and
+building footprints.
 
-A real fixed acceptance sample must contain:
+A small georeferenced engineering fixture is committed under:
 
 ```text
-event_id
+tests/fixtures/c2_acceptance/
+```
+
+It contains:
+
+```text
 pre_event.tif
 post_event.tif
-buildings.gpkg
+buildings.geojson
+study_area.geojson
+request.json
+expected_output.json
 ```
 
-Required metadata:
+The fixture is synthetic and is not evidence of real-world accuracy. It exists
+to verify CRS handling, model loading, crop construction, class mapping,
+artifact writing and the v2 contract.
 
-- Both rasters use the same CRS and pixel grid.
-- RGB band order and NoData policy are recorded.
-- Building footprints use the same CRS as the rasters.
-- Every building has a stable `building_id`.
+Run the real packaged model:
 
-Expected stage-2 artifacts:
+```bash
+PYTHONPATH=src python scripts/c2_predict.py \
+  --manifest models/manifests/damage-two-stage-hierarchical-r50-v2.json \
+  --pre tests/fixtures/c2_acceptance/pre_event.tif \
+  --post tests/fixtures/c2_acceptance/post_event.tif \
+  --footprints tests/fixtures/c2_acceptance/buildings.geojson \
+  --study-boundary tests/fixtures/c2_acceptance/study_area.geojson \
+  --event-id c2-acceptance-synthetic \
+  --study-area-id c2-acceptance-area \
+  --output-root outputs/c2_acceptance \
+  --device cuda
+```
+
+Expected outputs:
 
 ```text
-damage_vector.gpkg
-tile_index.gpkg
-metadata.json
-damage_result.json
+outputs/c2_acceptance/c2-acceptance-synthetic/stage2/damage_result.json
+outputs/c2_acceptance/c2-acceptance-synthetic/stage2/damage_vector.gpkg
+outputs/c2_acceptance/c2-acceptance-synthetic/stage2/tile_index.gpkg
+outputs/c2_acceptance/c2-acceptance-synthetic/stage2/metadata.json
 ```
 
-The xBD PNG files used for training do not contain a verifiable geospatial
-transform. They must not be presented as georeferenced acceptance data without
-an authoritative transform from the data owner.
-
-Status: waiting for a real PreparedInputs sample from R1/the data owner.
+The real checkpoint has been run successfully on CPU. Expected classes,
+confidence values, run parameters, sizes and reference hashes are recorded in
+`expected_output.json`. GeoPackage files remain outside Git.

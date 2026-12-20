@@ -10,6 +10,9 @@
 - Known limitations and fixed acceptance-sample requirements.
 - GPU-server dependency and CUDA availability verification.
 - Strict loading verification of the real packaged checkpoint on the GPU server.
+- V2 `DamageModel` adapter with GeoTIFF and footprint input.
+- V2 CLI entry point and georeferenced engineering fixture.
+- Successful real-checkpoint CPU inference and fixed expected-output record.
 
 ## Metrics
 
@@ -27,9 +30,7 @@ end-to-end localization-plus-classification performance.
 
 ## Not yet delivered
 
-- A final `DamageModel` adapter that reads GeoTIFF + GeoPackage inputs and
-  writes all stage-2 artifacts.
-- One fixed real PreparedInputs sample and its generated artifacts.
+- A real disaster PreparedInputs sample supplied by the data owner.
 
 These gaps must remain explicit in the pull request. The trained model must not
 be described as a completed end-to-end runtime until they are closed.

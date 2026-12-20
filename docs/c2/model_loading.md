@@ -1,5 +1,11 @@
 # Final model loading
 
+The v2 manifest is:
+
+```text
+models/manifests/damage-two-stage-hierarchical-r50-v2.json
+```
+
 The combined model package is not committed to Git:
 
 ```text
@@ -47,4 +53,36 @@ damage=damage, severity=minor     -> minor-damage
 damage=damage, severity=major     -> major-damage
 damage=damage, severity=destroyed -> destroyed
 low confidence or empty footprint -> un-classified
+```
+
+The strict package loader is:
+
+```text
+src/remote_image/modules/damage/final_model_loader.py
+```
+
+The full v2 `DamageModel` adapter is:
+
+```text
+src/remote_image/modules/damage/final_adapter.py
+```
+
+Register the adapter loader with C1:
+
+```python
+from remote_image.core.model_runtime import DamageRuntime
+from remote_image.modules.damage.final_adapter import (
+    make_final_damage_loader,
+)
+
+runtime = DamageRuntime(project_root=".")
+runtime.register_model_loader(
+    "damage-two-stage-hierarchical-r50",
+    "v1",
+    make_final_damage_loader(output_root="outputs"),
+)
+model = runtime.load_model(
+    "models/manifests/damage-two-stage-hierarchical-r50-v2.json",
+    device="cuda",
+)
 ```

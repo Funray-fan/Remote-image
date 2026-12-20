@@ -1,6 +1,22 @@
 {
   "schema_version": "2.0",
   "status": "warning",
+  "checks": [
+    {
+      "name": "event_split_independence",
+      "status": "pass",
+      "expected": "test events disjoint from train and validation",
+      "actual": "midwest-flooding and palu-tsunami reserved for test",
+      "message": "Event-level split was used."
+    },
+    {
+      "name": "damage_classification_target",
+      "status": "fail",
+      "expected": "macro_f1_damage4 >= 0.60",
+      "actual": "macro_f1_damage4 = 0.400554",
+      "message": "Minor and major damage remain unusable."
+    }
+  ],
   "model_name": "damage-two-stage-hierarchical-r50",
   "model_version": "v1",
   "dataset_name": "xBD",
@@ -15,6 +31,7 @@
     "building_accuracy": 0.8324802351510238,
     "macro_f1_damage4": 0.4005539365081763
   },
+  "artifacts": {},
   "per_class": {
     "no-damage": {
       "precision": 0.9391205271909836,

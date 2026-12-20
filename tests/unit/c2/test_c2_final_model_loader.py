@@ -66,19 +66,30 @@ class FinalModelLoaderTests(unittest.TestCase):
         self.assertAlmostEqual(1.0, bundle.localizer.weight.item())
         self.assertAlmostEqual(2.0, bundle.classifier.weight.item())
 
-    def test_delivery_manifest_round_trips(self) -> None:
-        from remote_image.modules.damage.manifest import load_model_manifest
+    def test_delivery_manifest_matches_v2_schema(self) -> None:
+        import json
 
-        manifest = load_model_manifest(
+        import jsonschema
+
+        manifest_path = (
             PACKAGE_ROOT
             / "models"
             / "manifests"
-            / "damage-two-stage-hierarchical-r50-v1.json"
+            / "damage-two-stage-hierarchical-r50-v2.json"
         )
-        self.assertEqual("v1", manifest.model_version)
-        self.assertEqual(0, manifest.class_map["no-damage"])
-        self.assertEqual(4, manifest.class_map["un-classified"])
-        self.assertEqual(64, len(manifest.weights_sha256))
+        schema_path = (
+            PACKAGE_ROOT
+            / "schemas"
+            / "v2"
+            / "model-manifest.schema.json"
+        )
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        jsonschema.validate(manifest, schema)
+        self.assertEqual("v1", manifest["model_version"])
+        self.assertEqual("no-damage", manifest["class_map"]["0"])
+        self.assertEqual("un-classified", manifest["class_map"]["4"])
+        self.assertEqual(64, len(manifest["weights_sha256"]))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,47 @@
+{
+  "schema_version": "2.0",
+  "event_id": "c2-acceptance-synthetic",
+  "study_area": {
+    "identifier": "c2-acceptance-area",
+    "boundary": "tests/fixtures/c2_acceptance/study_area.geojson",
+    "coordinate_reference_system": "EPSG:4326"
+  },
+  "post_event": {
+    "asset_id": "c2-post",
+    "path": "tests/fixtures/c2_acceptance/post_event.tif",
+    "acquired_at": null,
+    "source": "synthetic_fixture",
+    "coordinate_reference_system": "EPSG:4326",
+    "pixel_size_m": 0.5,
+    "bands": [
+      "R",
+      "G",
+      "B"
+    ],
+    "footprint": null,
+    "source_type": "satellite",
+    "is_substitute": false,
+    "quality_notes": "Synthetic georeferenced fixture; not a scientific result."
+  },
+  "model_name": "damage-two-stage-hierarchical-r50",
+  "model_version": "v1",
+  "pre_event": {
+    "asset_id": "c2-pre",
+    "path": "tests/fixtures/c2_acceptance/pre_event.tif",
+    "acquired_at": null,
+    "source": "synthetic_fixture",
+    "coordinate_reference_system": "EPSG:4326",
+    "pixel_size_m": 0.5,
+    "bands": [
+      "R",
+      "G",
+      "B"
+    ],
+    "footprint": null,
+    "source_type": "satellite",
+    "is_substitute": false,
+    "quality_notes": "Synthetic georeferenced fixture; not a scientific result."
+  },
+  "building_footprints": "tests/fixtures/c2_acceptance/buildings.geojson",
+  "task": "building_damage"
+}

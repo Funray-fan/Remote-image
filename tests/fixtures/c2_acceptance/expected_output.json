@@ -1,0 +1,90 @@
+{
+  "schema_version": "2.0",
+  "fixture_only": true,
+  "model_name": "damage-two-stage-hierarchical-r50",
+  "model_version": "v1",
+  "event_id": "c2-acceptance-synthetic",
+  "study_area_id": "c2-acceptance-area",
+  "building_count": 2,
+  "expected_buildings": [
+    {
+      "building_id": "C2-BLD-001",
+      "damage_class": "no-damage",
+      "confidence": 0.760751,
+      "confidence_tolerance": 0.0001,
+      "reason": null
+    },
+    {
+      "building_id": "C2-BLD-002",
+      "damage_class": "no-damage",
+      "confidence": 0.778026,
+      "confidence_tolerance": 0.0001,
+      "reason": null
+    }
+  ],
+  "expected_artifact_keys": [
+    "damage_vector",
+    "tile_index",
+    "metadata"
+  ],
+  "run_command": "OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 PYTHONPATH=src /home/u202530506116/app/miniconda3/envs/torch/bin/python scripts/c2_predict.py --manifest models/manifests/damage-two-stage-hierarchical-r50-v2.json --pre tests/fixtures/c2_acceptance/pre_event.tif --post tests/fixtures/c2_acceptance/post_event.tif --footprints tests/fixtures/c2_acceptance/buildings.geojson --study-boundary tests/fixtures/c2_acceptance/study_area.geojson --event-id c2-acceptance-synthetic --study-area-id c2-acceptance-area --output-root outputs/c2_acceptance --device cpu --batch-size 1",
+  "reference_run": {
+    "created_at": "2026-12-08T09:43:40.849560+00:00",
+    "device": "cpu",
+    "python": "3.10.20",
+    "torch": "2.3.1",
+    "cuda_build": "12.1",
+    "inference_options": {
+      "tile_size_px": 512,
+      "overlap_ratio": 0.25,
+      "confidence_threshold": 0.3,
+      "device": "cpu",
+      "batch_size": 1
+    },
+    "crop_size_px": 160,
+    "crop_padding_px": 16,
+    "artifacts": [
+      {
+        "key": "damage_result",
+        "relative_path": "damage_result.json",
+        "size_bytes": 1354,
+        "sha256": "766113e8e42f7ae66a9e0f5721007c7bc5c1b2014dbd2a099a4eb71f39477523"
+      },
+      {
+        "key": "damage_vector",
+        "relative_path": "damage_vector.gpkg",
+        "size_bytes": 98304,
+        "sha256": "82b7461d54e491c03f2b6757eead9008582c1e5e90559d1f8c9f8439b510052d"
+      },
+      {
+        "key": "tile_index",
+        "relative_path": "tile_index.gpkg",
+        "size_bytes": 98304,
+        "sha256": "b4c74a2518c4f40bf4953e104135f844539047a687f90455be42045bdf3dc2bf"
+      },
+      {
+        "key": "metadata",
+        "relative_path": "metadata.json",
+        "size_bytes": 760,
+        "sha256": "38b6e1c1c95670d3efcbbf231743c81303ff5e310a4a095749f99f2fd0687420"
+      }
+    ]
+  },
+  "reproduction_rules": {
+    "stable_fields": [
+      "model_name",
+      "model_version",
+      "event_id",
+      "study_area_id",
+      "building_id",
+      "damage_class",
+      "confidence within tolerance"
+    ],
+    "not_required_to_match_byte_for_byte": [
+      "absolute artifact paths",
+      "created_at",
+      "GeoPackage internal metadata",
+      "reference SHA-256 values"
+    ]
+  }
+}
