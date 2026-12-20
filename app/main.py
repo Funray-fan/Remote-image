@@ -443,7 +443,8 @@ def show_stage2() -> None:
             for notice in context_view.notices:
                 st.warning(notice)
 
-    map_col, detail_col = st.columns([2, 1])
+    map_col = st.container()
+    detail_col = st.container()
     with map_col:
         st.subheader("地图")
         try:
