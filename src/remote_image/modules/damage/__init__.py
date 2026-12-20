@@ -15,6 +15,13 @@ from .manifest import (
     resolve_inference_options,
 )
 from .packaging import PackageError, package_model, sha256_file
+from .uav import (
+    UavInferenceDisabled,
+    UavManifestResolutionError,
+    check_applicability,
+    predict_uav,
+    register_uav_manifest,
+)
 
 # Keep stage one and manifest tooling usable without C2's numerical dependencies.
 _OPTIONAL_EXPORTS = {
@@ -60,7 +67,10 @@ __all__ = [
     "ObjectAggregationSpec",
     "PackageError",
     "TileBox",
+    "UavInferenceDisabled",
+    "UavManifestResolutionError",
     "aggregate_probabilities_for_footprints",
+    "check_applicability",
     "check_adapter_contract",
     "evaluate_classification",
     "load_model_manifest",
@@ -70,8 +80,10 @@ __all__ = [
     "package_model",
     "plan_tiles",
     "predict_and_write",
+    "predict_uav",
     "read_class_map",
     "resolve_inference_options",
+    "register_uav_manifest",
     "run_sliding_window_prediction",
     "sha256_file",
     "softmax",
