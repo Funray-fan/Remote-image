@@ -57,14 +57,14 @@ def build_manifest(layers: Sequence[MapLayerSpec], event_id: str, output_path: P
 
 
 def run_stage3(config: PipelineConfig) -> PipelineRunResult:
-    validate_contract(config)
-    if config.stage != "stage3":
-        raise ContractValidationError("run_stage3 只接受 stage3 配置")
-    raise NotImplementedError("C1: 按 before、核查更新、after、比较的顺序编排")
+    """兼容入口：委托给 C1 固定顺序的 Stage 3 编排器。"""
+    from remote_image.workflows.stage3 import run_stage3 as execute_stage3
+
+    return execute_stage3(config)
 
 
 def write_run_summary(result: PipelineRunResult, output_path: Path) -> Path:
-    validate_contract(result)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(to_payload(result), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return output_path
+    """兼容入口：写出经过 v2 契约校验的运行摘要。"""
+    from remote_image.workflows.stage3 import write_run_summary as write_summary
+
+    return write_summary(result, output_path)
