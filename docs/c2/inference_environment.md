@@ -5,7 +5,7 @@
 The project GPU server environment was verified with this interpreter:
 
 ```text
-/home/u202530506116/app/miniconda3/envs/torch/bin/python
+python
 ```
 
 Verified versions:

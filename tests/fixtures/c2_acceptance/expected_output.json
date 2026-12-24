@@ -27,7 +27,7 @@
     "tile_index",
     "metadata"
   ],
-  "run_command": "OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 PYTHONPATH=src /home/u202530506116/app/miniconda3/envs/torch/bin/python scripts/c2_predict.py --manifest models/manifests/damage-two-stage-hierarchical-r50-v2.json --pre tests/fixtures/c2_acceptance/pre_event.tif --post tests/fixtures/c2_acceptance/post_event.tif --footprints tests/fixtures/c2_acceptance/buildings.geojson --study-boundary tests/fixtures/c2_acceptance/study_area.geojson --event-id c2-acceptance-synthetic --study-area-id c2-acceptance-area --output-root outputs/c2_acceptance --device cpu --batch-size 1",
+  "run_command": "OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 PYTHONPATH=src python scripts/c2_predict.py --manifest models/manifests/damage-two-stage-hierarchical-r50-v2.json --pre tests/fixtures/c2_acceptance/pre_event.tif --post tests/fixtures/c2_acceptance/post_event.tif --footprints tests/fixtures/c2_acceptance/buildings.geojson --study-boundary tests/fixtures/c2_acceptance/study_area.geojson --event-id c2-acceptance-synthetic --study-area-id c2-acceptance-area --output-root outputs/c2_acceptance --device cpu --batch-size 1",
   "reference_run": {
     "created_at": "2026-12-08T09:43:40.849560+00:00",
     "device": "cpu",

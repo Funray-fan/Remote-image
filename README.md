@@ -1,18 +1,44 @@
-# Remote Image
+# 遥感灾损评估与救援决策辅助系统
 
-本地整合版：双击 `启动网页.cmd` 打开网页，在侧栏切换第一、第二阶段。完整案例、环境配置和验收记录见 [本地运行说明](本地运行说明.md) 与 [整合验收记录](docs/LOCAL_INTEGRATION_ACCEPTANCE.md)。
+**三阶段独立整合版　integration/stage3**　供校内展示、复现及第四阶段协作使用。保留原有 main、阶段二整合分支和各成员分支。工程联调已通过，真实灾区多源联合效果仍待验证。
 
-在同一网页可切换到阶段二，运行合成联调或加载本地逐建筑结果。启动步骤、验证预期与模型接入见 [阶段二整合与交接](docs/STAGE2_INTEGRATION.md)。
+**第四阶段分工与验收**　[在线阅读](docs/STAGE4_TEAM_ACCEPTANCE.md)　[PDF 分发版](docs/contract/stage4-team-v1.0.pdf)　[Word 可编辑版](docs/contract/stage4-team-v1.0.docx)
 
-面向洪涝等自然灾害的遥感灾损评估与救援决策辅助系统。本仓库当前提供的是系统骨架：数据接口、模块注册、流程编排和示例模块。各成员可以分别开发模型训练、无人机正射拼接、GIS 融合、路线规划和可视化，再按统一接口接入。
+## 获取并启动
 
-R2 第一阶段与涿州案例已实现。运行和验证方法见 [R2 运行说明](docs/r2/RUNBOOK.md)，学习顺序见 [代码阅读指南](docs/r2/CODE_READING.md)。当前采用 gamma0 规则基线，科学精度尚未验证，团队总流程接入仍需审阅。
+请从本分支下载，直接下载 main 不包含这套整合内容。Windows 在新目录使用已安装的 Python 3.11 或可用的 Anaconda 环境运行下列命令。首次安装依赖需要网络。
 
-## 最终系统形态
+```powershell
+git clone --branch integration/stage3 --single-branch https://github.com/Funray-fan/Remote-image.git Remote-image-stage3
+cd Remote-image-stage3
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-local.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-local.ps1
+```
 
-项目第一版将提供一个本地运行的地图 UI：启动 Streamlit 应用后在浏览器中选择事件和数据、运行阶段流程、切换影像/洪水/损毁/核查/路线图层、查询对象并导出结果。系统不依附地理云等外部平台；外部平台仅作为可替换数据来源。算法模块与 UI 分离，后续可在不修改核心接口的情况下封装 Windows 启动器或部署为内网服务。
+后续可双击根目录的“启动网页.cmd”，访问 http://127.0.0.1:8501 。这是本机网页，GitHub 分支提供源码和说明。
 
-最终交付包括：可运行 UI、模块化源代码、固定历史案例、标准地理结果、模型清单、JSON Schema、自动测试、运行说明和演示材料。
+## 三条演示路径
+
+| 阶段 | 网页操作 | 所需材料 |
+|---|---|---|
+| 一　洪水影响 | 选择合成功能样例，查看水体候选、建筑及道路交叠 | 涿州复算还需按 [R2 说明](docs/r2/RUNBOOK.md) 准备本地数据 |
+| 二　建筑灾损 | 无权重可查看合成演示。真实模型测试选择本地影像测试，使用内置双时相样例或上传已对齐的两期 RGB 图像 | 真实推理需单独下载 C2 权重。PNG、JPG 只做局部影像分析，地理关联需带坐标的 GeoTIFF |
+| 三　核查与救援 | 可直接看合成演示。要实际重算，先运行阶段二内置模型样例，同一会话选择道路核查与重算，登记影像并确认 BC:0 阻断 | 模拟路线应从 40 米变为 50 米。自有数据需提供道路、救援点及适用的地理影像 |
+
+阶段二的“逐栋复核”可读取本机已保存且配对完整的历史输入，逐栋对照、保存判读和导出。新下载的仓库不含个人历史批次。真实核查材料及大文件另行受控交接。
+
+## C2 模型和验收记录
+
+从 [GitHub Release 下载 model.pt](https://github.com/Funray-fan/Remote-image/releases/download/c2-model-v1-20261208/model.pt)，放到 `models/damage-two-stage-hierarchical-r50/v1/model.pt`。网页可检查权重。模型版本为 v1，使用 [V2 清单](models/manifests/damage-two-stage-hierarchical-r50-v2.json) 对接。请勿提交权重、真实影像或运行输出。
+
+本地程序基线 `d60026e`，已合入 R1、R2、R3、C1、C2、C3 三阶段模块及 C2 最新 V2 适配。已配置权重的验收机通过 253 项测试。相同环境仅用 Git 跟踪文件复测通过 252 项，跳过 1 项真实权重联测。该结果不代表已完成异机验证。详见[三阶段验收说明](docs/THREE_STAGE_ACCEPTANCE.md)及[逐步运行指南](本地运行说明.md)。
+
+涿州雷达、光学样例和模拟路网分案例验收。现有分类评估使用真实建筑轮廓，四类宏平均 F1 为 0.4006，未达 0.60 研发目标。无人机自动推理和实际救援效果尚未验证。[查看模型评估记录](docs/c2/evaluation_v2.json)
+
+## 接口与协作参考
+
+第四阶段请从此分支创建自己的 feature 分支，按[协作规范](CONTRIBUTING.md)提交。下方为各阶段原有接口与开发说明，网页操作以本页上方和三阶段验收说明为准。
+
 
 当前设计见 [v1.6 协作契约](docs/contract/README.md)、[阶段出口清单](docs/contract/STAGE_EXIT_CHECKLIST.md)和[数据条件](docs/contract/DATA_READINESS.md)。v1.6 新增接口已同步到 Python 类型、模块函数骨架和 `schemas/v2`；当前自检通过只表示接口一致，不表示洪水分析、模型训练、摄影测量和 UI 已全部实现。
 
