@@ -167,6 +167,9 @@ def run_pair(root, pre, post, resolution=.5, footprints=None, sample=False, floo
     if not report.valid:
         raise ValueError(str(report.errors))
     out = result.artifacts["metadata"].parent
+    if not local and not sample and all(p.resolve().is_relative_to((root/"outputs").resolve()) for p in paths):
+        (folder/"inputs.json").write_text(json.dumps({k:str(p.resolve().relative_to(root.resolve()))
+            for k,p in zip(("pre","post"),paths)}),encoding="utf-8")
     if context:
         (out/"flood_context.json").write_text(json.dumps(context,ensure_ascii=False),encoding="utf-8")
     (out/"damage_result.json").write_text(json.dumps(to_payload(result),ensure_ascii=False,indent=2),encoding="utf-8")

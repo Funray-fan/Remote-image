@@ -231,7 +231,11 @@ def show_stage2() -> None:
     qa_panel = st.container()
     with st.sidebar:
         st.header("阶段二数据")
-        source = st.radio("数据来源", ["本地影像测试", "合成演示", "本地推理结果", "C1 合成联调"])
+        source = st.radio("数据来源", ["本地影像测试", "逐栋复核", "合成演示", "本地推理结果", "C1 合成联调"])
+    if source == "逐栋复核":
+        from app.object_review import show
+        show(REPOSITORY_ROOT)
+        return
     if source == "本地影像测试":
         from app.local_input import optical
         optical(REPOSITORY_ROOT)

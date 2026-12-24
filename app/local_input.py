@@ -95,6 +95,8 @@ def optical(root):
         return
     frame = gpd.read_file(result.artifacts["damage_vector"])
     st.success(f"模型推理完成 · {len(frame)} 个建筑对象")
+    if not result.meta.parameters["sample"]:
+        st.info("在侧栏选择「逐栋复核」，对照灾前灾后局部影像并保存人工判读。")
     st.caption("轮廓颜色表示模型预测。置信度不是准确率，结果需要人工复核。")
     st.markdown("　".join(f'<span style="color:{color}">■ {label}</span>' for label,color in DAMAGE_CLASSES.values()),unsafe_allow_html=True)
     st.image(overlay(post,frame,DAMAGE_CLASSES,result.meta.parameters["resolution_m"][0]),width="stretch")

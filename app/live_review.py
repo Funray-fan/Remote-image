@@ -72,9 +72,19 @@ def live_review(root):
     st.image(road_image(case,edge),caption="黄色为路网，红色为本次核查道路",width=520)
     state = st.radio("人工判读",["阻断","通行"],horizontal=True,index=0 if demo else None)
     reviewer = st.text_input("核查人",value="demo" if demo else "",key="reviewer-"+damage.meta.event_id)
+    run_key = (case["folder"],edge,state,reviewer)
+    if st.session_state.get("route-key") != run_key:
+        st.session_state.pop("route-comparison",None)
+        st.session_state["route-key"] = run_key
     if st.button("确认判读并重算路线",disabled=not state or not reviewer.strip(),type="primary"):
         try:
-            dest,summary = recalculate(case,edge,"blocked" if state=="阻断" else "open",reviewer)
+            st.session_state.pop("route-comparison",None)
+            st.session_state["route-comparison"] = recalculate(case,edge,"blocked" if state=="阻断" else "open",reviewer)
+        except Exception as exc:
+            st.error(f"道路重算失败。{exc}")
+    if "route-comparison" in st.session_state:
+        try:
+            dest,summary = st.session_state["route-comparison"]
             for col,name,label in zip(st.columns(2),("before","after"),("核查前","核查后")):
                 with col:
                     routes = gpd.read_file(summary[name]["routes"]["routes_path"])
