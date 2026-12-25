@@ -1,0 +1,14 @@
+﻿这些文件供第四阶段开发与交接使用。两个 JSON 是新增任务入口的设计样例，尚不能直接在三阶段程序运行。复制一个并改名为 stage4_request.json，路径、时刻和投影替换成实际值。未验证来源不得标为卫星或项目实拍。
+
+C1 配置约定
+所有模式必填 config_version、mode、event_id、study_area_id、run_id、area_path、target_crs、assets_path、as_of。ID 唯一，文件路径相对项目根目录。任务标识受限为字母数字、短横线与下划线，拒绝路径穿越。时间必须含时区。
+uav_review 要求 ortho_asset_path 与 orthomosaic_request 二选一，不依赖灾后卫星、模型或预测。原片模式完成后必须经 R1 登记再入核查。有建筑底图时可人工核查，只有轮廓或点的对象才可作结构化关联。仅有影像时只读预览。无道路和救援点时跳过决策。空 review_path 只生成待核查模板，不得生成确认结论。
+satellite_pair 要求清单中 pre_event_id 和 post_satellite_id 均为卫星来源且同事件、先后时相正确、像元网格一致。执行推理须有 model_manifest_path。普通无定位图片仅保留已有阶段二本地像素试验。
+cross_sensor_eval 要求灾前卫星、灾后无人机正射、独立验证报告、已批准模型清单、显式授权开关及适用性通过，任一条件不具备时禁止推理。
+按现有 v2 类型交接，新增字段经 C1 版本化后落库。阶段三 summary.json 和 review_comparison.json 不可直接互换。
+
+文件与字段
+R1 航片清单是盘点表，不替代 v2 资产台账。R3 控制点用相应工具要求的 gcp_list.txt，独立检查点另存四列 CSV。同一米制投影，坐标单位为米。
+R2 核查字段文件只用于核列。正式数据请用 create_review_layer 生成 CSV 和同名 .manifest.json，保留事件、坐标、来源等信息。字段值严格参照 v2。damage_class 为 no-damage、minor-damage、major-damage、destroyed、un-classified。confirmation 为 confirmed 或 unconfirmed。核查人使用组内代号。原始资料和证据走受控存储。
+路网为线，edge_id、status、confirmation 必填，one_way=1 表示沿线单行。救援点为点，point_id、point_type 必填，类型 rescue_base 或 target。建筑为面，building_id 必填。状态时间包含时区。
+C2 每次实验按事件和评价模式分行记录，注明实际分母与排除规则。端到端按类别做一对一最大匹配，IoU 不低于 0.50 且类别正确才计 TP。错误类别同时计真实类 FN 和预测类 FP，未分类不能删除。逐类 F1=2TP/(2TP+FP+FN)，零分母标 NA 并列明缺类，类别不完整时不得签认四类达标。不要将真实轮廓条件下的成绩填入端到端列。

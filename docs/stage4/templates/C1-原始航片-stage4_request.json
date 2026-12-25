@@ -1,0 +1,36 @@
+{
+  "config_version": "stage4-proposal-1.1",
+  "mode": "uav_review",
+  "event_id": "example-event",
+  "study_area_id": "aoi-01",
+  "run_id": "run-002",
+  "area_path": "data/example/area.geojson",
+  "target_crs": "EPSG:32650",
+  "assets_path": "data/example/assets.json",
+  "pre_event_id": null,
+  "post_satellite_id": null,
+  "damage_result_path": null,
+  "ortho_asset_path": null,
+  "orthomosaic_request": {
+    "event_id": "example-event",
+    "study_area": {
+      "identifier": "aoi-01",
+      "boundary": "data/example/area.geojson",
+      "coordinate_reference_system": "EPSG:32650"
+    },
+    "image_directory": "data/example/raw_photos",
+    "positioning_source": "GNSS",
+    "control_source": "none",
+    "ground_control_points": null,
+    "output_dir": "outputs/example-event/stage4/run-002/odm"
+  },
+  "buildings_path": "data/example/buildings.gpkg",
+  "roads_path": "data/example/roads.gpkg",
+  "rescue_points_path": "data/example/points.gpkg",
+  "population_path": null,
+  "review_path": null,
+  "as_of": "2026-12-11T10:00:00+08:00",
+  "model_manifest_path": null,
+  "allow_cross_sensor_inference": false,
+  "unknown_policy": "exclude"
+}

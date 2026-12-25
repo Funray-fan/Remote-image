@@ -1,0 +1,101 @@
+{
+  "fixture_only": true,
+  "raw_reconstruction": false,
+  "registration": "pass",
+  "coverage": 1.0,
+  "ortho_qa": "warning",
+  "metrics": {
+    "valid_pixel_fraction": 0.8535862477771191,
+    "invalid_pixel_count": 4940,
+    "bounds": [
+      500007.9,
+      4399978.0,
+      500032.0,
+      4399992.0
+    ],
+    "horizontal_rmse_m": null
+  },
+  "gate": {
+    "schema_version": "2.0",
+    "status": "fail",
+    "checks": [
+      {
+        "name": "sensor",
+        "status": "fail",
+        "expected": [
+          "satellite"
+        ],
+        "actual": {
+          "source_type": "uav_orthomosaic",
+          "source": "synthetic"
+        },
+        "message": "影像来源类型不在模型声明的传感器类型中，禁止自动推理。"
+      },
+      {
+        "name": "bands",
+        "status": "pass",
+        "expected": [
+          "R",
+          "G",
+          "B"
+        ],
+        "actual": {
+          "bands": [
+            "R",
+            "G",
+            "B"
+          ],
+          "missing": []
+        },
+        "message": "模型要求的波段均已提供。"
+      },
+      {
+        "name": "pixel_resolution",
+        "status": "pass",
+        "expected": {
+          "min_m": 0.1,
+          "max_m": 1.0
+        },
+        "actual": 0.1,
+        "message": "像元分辨率位于模型输入范围内。"
+      },
+      {
+        "name": "acquisition_time",
+        "status": "pass",
+        "expected": {
+          "acquired_at": "timezone-aware and not in the future",
+          "model_training_window": null
+        },
+        "actual": "2023-08-05T00:00:00+00:00",
+        "message": "采集时间完整且有效；模型清单未声明训练时相窗口，因此该检查不证明领域时相一致。"
+      }
+    ],
+    "metrics": {
+      "source_type": "uav_orthomosaic",
+      "is_substitute": true,
+      "pixel_size_m": 0.1,
+      "pixel_size_min_m": 0.1,
+      "pixel_size_max_m": 1.0,
+      "bands": [
+        "R",
+        "G",
+        "B"
+      ],
+      "acquired_at": "2023-08-05T00:00:00+00:00",
+      "inference_enabled": false,
+      "failed_checks": [
+        "sensor"
+      ],
+      "unknown_checks": []
+    },
+    "warnings": [
+      "该资产标记为 is_substitute=true；仅可验证系统流程，不得据此宣称真实灾区精度。",
+      "模型清单没有训练时相窗口，时相检查只验证采集时间完整性，不代表影像与训练期同分布。"
+    ],
+    "artifacts": {},
+    "applicability": "not_applicable",
+    "model_name": "damage-two-stage-hierarchical-r50",
+    "model_version": "v1",
+    "asset_id": "fixture_ortho_source_clip"
+  }
+}

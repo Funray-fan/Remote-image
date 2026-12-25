@@ -2,7 +2,9 @@
 
 **三阶段独立整合版　integration/stage3**　供校内展示、复现及第四阶段协作使用。保留原有 main、阶段二整合分支和各成员分支。工程联调已通过，真实灾区多源联合效果仍待验证。
 
-**第四阶段分工与验收**　[在线阅读](docs/STAGE4_TEAM_ACCEPTANCE.md)　[PDF 分发版](docs/contract/stage4-team-v1.0.pdf)　[Word 可编辑版](docs/contract/stage4-team-v1.0.docx)
+**第四阶段分工与验收 v1.1 已替换 v1.0**　请按本版函数编号开发与回执。前 11 页为项目回顾和各岗任务，第 12 页起为数据流、43 个函数、对象字段及 7 组验收用例。已接入、待补齐和新增分别标注。本次仅更新交付规范、样例和核验材料，不改变三阶段程序。
+
+[在线任务书](docs/STAGE4_TEAM_ACCEPTANCE.md) · [逐函数参数及数据流](docs/stage4/interfaces.md) · [交付模板](docs/stage4/templates/) · [PDF 合订版](docs/contract/stage4-team-v1.1.pdf) · [Word 可编辑版](docs/contract/stage4-team-v1.1.docx)
 
 ## 获取并启动
 
