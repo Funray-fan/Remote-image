@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main, feature/c1-stage1-integration, feature/c1-stage2-model-runtime]
+    branches: [main, feature/c1-stage1-integration, feature/c1-stage2-model-runtime, integration/stage3, integration/stage4]
 
 jobs:
   contract-and-unit-tests:

@@ -1,0 +1,4 @@
+event_id,study_area_id,flight_id,filename,sha256,captured_at,camera,positioning_source,gps_present,source,license_id,display_allowed,included,exclusion_reason
+stage4_fixture,ortho_area,flight-synthetic,DJI_0001.jpg,synthetic-not-shipped,2026-11-20T02:30:00+00:00,synthetic-camera,GNSS,true,synthetic-flight,CC0-1.0,true,true,
+stage4_fixture,ortho_area,flight-synthetic,DJI_0002.jpg,synthetic-not-shipped,2026-11-20T02:31:00+00:00,synthetic-camera,GNSS,true,synthetic-flight,CC0-1.0,true,true,
+stage4_fixture,ortho_area,flight-synthetic,DJI_0003.jpg,synthetic-not-shipped,2026-11-20T02:32:00+00:00,synthetic-camera,GNSS,true,synthetic-flight,CC0-1.0,true,true,

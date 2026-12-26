@@ -61,6 +61,15 @@ $env:PYTHONPATH = "src;."
 python -m remote_image.workflows.stage3 --config configs/c1-stage3.example.json
 ```
 
+## C1 第四阶段接入
+
+C1 新增 `run_stage4(config)`，支持 `satellite_pair`、`uav_review` 和受控 `cross_sensor_eval`。无人机模式可从已登记正射或原片重建进入，不依赖灾后卫星、模型权重或 `DamageResult`；缺少核查表时只生成模板，缺少路网/救援点时跳过决策。设计见 [C1 第四阶段说明](docs/contract/C1_STAGE4.md)。
+
+```powershell
+$env:PYTHONPATH = "src;."
+python -m remote_image.workflows.stage4 --config configs/c1-stage4-uav.example.json --project-root .
+```
+
 ## 设计原则
 
 - 核心系统不绑定某一个深度学习模型、拼接软件或影像平台。
