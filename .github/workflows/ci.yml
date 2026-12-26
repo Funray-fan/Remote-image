@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main, feature/c1-stage1-integration, feature/c1-stage2-model-runtime]
+    branches: [main, feature/c1-stage1-integration, feature/c1-stage2-model-runtime, integration/stage3, integration/stage4]
 
 jobs:
   contract-and-unit-tests:
@@ -16,7 +16,7 @@ jobs:
           python-version: "3.11"
           cache: pip
       - name: Install project and development checks
-        run: python -m pip install -r requirements-r2.lock -e ".[dev,r2,r3,ui]"
+        run: python -m pip install -r requirements-r2.lock -e ".[dev,r2,r3,ui,optical]"
       - name: Run unit and contract tests
         run: python -m pytest tests -q
       - name: Check generated schemas are synchronized

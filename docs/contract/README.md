@@ -16,6 +16,7 @@
 - [阶段二合成 fixture 说明](STAGE2_FIXTURES.md)
 - [C1 第二阶段模型加载与推理](C1_STAGE2.md)
 - [C1 第三阶段正射核查与救援决策编排](C1_STAGE3.md)
+- [C1 第四阶段无卫星入口与流程编排](C1_STAGE4.md)
 
 历史版本：
 

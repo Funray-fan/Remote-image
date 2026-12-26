@@ -1,0 +1,14 @@
+{
+  "schema_version": "2.0",
+  "asset_id": "stage4_synthetic_ortho",
+  "path": "tests/fixtures/stage3_synthetic/ortho_source.tif",
+  "acquired_at": "2026-11-20T02:30:00+00:00",
+  "source": "Synthetic ortho fixture",
+  "coordinate_reference_system": "EPSG:32650",
+  "pixel_size_m": 0.1,
+  "bands": ["R", "G", "B"],
+  "footprint": null,
+  "source_type": "uav_orthomosaic",
+  "is_substitute": true,
+  "quality_notes": "Synthetic fixture only; no real disaster accuracy claim."
+}
