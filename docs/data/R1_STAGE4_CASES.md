@@ -87,9 +87,9 @@
 | 航片清点/去重/平铺/清单/重建数核对 | `tests/unit/r1/test_stage4_photos.py`（6 项） | 通过：重复按 sha256 剔除、不可读剔除、同名改 `__2`、`flight.csv` 14 列、`included=true` 行数 == 顶层影像数；GCP 与检查点重合被拒；子目录残留会 warning |
 | 两期共同网格与联合有效掩膜 | `tests/unit/r1/test_stage4_prepare_pair.py`（6 项） | 通过：同网格、CRS 不一致可重投影、NoData 块剔除、无交集/无共同有效/缺 CRS/网格不自洽被拒 |
 | 模型输入规格校验 | `tests/unit/r1/test_stage4_model_inputs.py`（3 项 + 7 子用例） | 通过：波段按 spec 重排、缺带/超分辨率/UAV 来源/缺灾前/时相倒置/ NaN 归一化被拒；未应用归一化并如实记录 |
-| 真实天津 S1 双时相 `prepare_pair` | `outputs/r1_stage4_demo/prepare_pair_tianjin/preparation.json` | 有效 4,602,549 / 4,617,316（0.996802），与前期 `radar_prepared` 的 valid 计数一致；约 1.1 s |
-| 真实涿州 S2 10 m 送冻结模型规格 | `outputs/r1_stage4_demo/model_inputs_zhuozhou_s2_rejection.json` | 正确拒绝：`INPUT_INVALID`（10 m 超出 0.1–1.0 m） |
-| 同名点配准检查（合成演示） | `outputs/r1_stage4_demo/registration_demo/` | 6 点中 5 点可判读（1 点落在 NoData 带 → 无法判读），RMSE 0.173 m / max 0.224 m；**仅工具自检，非真实精度** |
+| 真实天津 S1 双时相 `prepare_pair` | `docs/stage4/r1_stage4_evidence/prepare_pair_tianjin/preparation.json` | 有效 4,602,549 / 4,617,316（0.996802），与前期 `radar_prepared` 的 valid 计数一致；约 1.1 s |
+| 真实涿州 S2 10 m 送冻结模型规格 | `docs/stage4/r1_stage4_evidence/model_inputs/model_inputs_zhuozhou_s2_rejection.json` | 正确拒绝：`INPUT_INVALID`（10 m 超出 0.1–1.0 m） |
+| 同名点配准检查（合成演示） | `docs/stage4/r1_stage4_evidence/registration_demo/` | 6 点中 5 点可判读（1 点落在 NoData 带 → 无法判读），RMSE 0.173 m / max 0.224 m；**仅工具自检，非真实精度** |
 
 ## 6 复跑方式（项目根目录，激活 `.venv` 或设置 `PYTHONPATH=src`）
 
