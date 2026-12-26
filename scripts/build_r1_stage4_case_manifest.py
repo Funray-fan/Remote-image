@@ -1,8 +1,8 @@
 """生成阶段四 R1 主/备案例数据清单与范围图（读取本地已取得的数据）。
 
 输出：
-- data/manifests/r1_stage4_case_data.json   （可提交的纯文本清单）
-- docs/data/figures/r1_stage4/<case>_scope.png （范围图，EPSG:32650 米制）
+- docs/stage4/r1_delivery/02_data_manifest/r1_stage4_case_data.json   （可提交的纯文本清单）
+- docs/stage4/r1_delivery/01_docs/figures/r1_stage4/<case>_scope.png （范围图，EPSG:32650 米制）
 
 本地大影像不提交 Git；清单记录来源、许可、状态、缺口与展示范围。
 """
@@ -259,7 +259,7 @@ def draw_scope(catalog: dict) -> list[Path]:
 
     plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
     plt.rcParams["axes.unicode_minus"] = False
-    out_dir = ROOT / "docs/data/figures/r1_stage4"
+    out_dir = ROOT / "docs/stage4/r1_delivery/01_docs/figures/r1_stage4"
     out_dir.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
     for case in catalog["cases"]:
@@ -299,7 +299,7 @@ def draw_scope(catalog: dict) -> list[Path]:
 
 def main() -> None:
     catalog = build_catalog()
-    target = ROOT / "data/manifests/r1_stage4_case_data.json"
+    target = ROOT / "docs/stage4/r1_delivery/02_data_manifest/r1_stage4_case_data.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     figures = draw_scope(catalog)

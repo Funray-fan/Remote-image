@@ -40,5 +40,5 @@
 - `registration.py`：`check_registration_points` 同名点残差（RMSE/最大误差/无法判读点）与配准检查图。
 - `interfaces.py`：`prepare_pair`、`prepare_model_inputs` 已绑定实现。
 - 命令行：`scripts/prepare_stage4_flight.py`、`scripts/stage4_registration_check.py`。
-- 说明与验收：`docs/data/R1_STAGE4_HANDOFF.md`、`docs/data/R1_STAGE4_CASES.md`、`data/manifests/r1_stage4_case_data.json`。
+- 说明与验收：`docs/stage4/r1_delivery/01_docs/R1_STAGE4_HANDOFF.md`、`docs/stage4/r1_delivery/01_docs/R1_STAGE4_CASES.md`、`docs/stage4/r1_delivery/02_data_manifest/r1_stage4_case_data.json`。
 - 测试：`python -m pytest tests/unit/r1 -q`（阶段四新增 20 项）。

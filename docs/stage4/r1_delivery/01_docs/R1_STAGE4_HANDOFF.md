@@ -74,7 +74,7 @@ prepare_pair(pre, post, area, target_crs, grid, resampling, output_dir) -> Prepa
   （并删除已写的两幅影像，不留空壳）；网格不自洽 → `GRID_MISMATCH`；文件缺失 → `INPUT_MISSING`。
 - 源 CRS 不同时按目标网格重投影（测试覆盖 EPSG:3857 → EPSG:32650）；灾后时间早于灾前只 warning（时相顺序由调用方 C1 校验）。
 
-真实数据冒烟（本机 `docs/stage4/r1_stage4_evidence/prepare_pair_tianjin/`）：天津原始 S1 RTC VV 双时相
+真实数据冒烟（本机 `docs/stage4/r1_delivery/03_evidence/prepare_pair_tianjin/`）：天津原始 S1 RTC VV 双时相
 （2023-07-24 / 2023-08-05，EPSG:32650，10 m，2078×2222）经 `prepare_pair` 得到
 `valid_pixels=4,602,549 / 4,617,316`（`valid_fraction=0.996802`），与前期 `tianjin_2023_flood/radar_prepared`
 记录的 `valid_pixel_count=4,602,549` 一致；耗时约 1.1 s。
@@ -101,9 +101,9 @@ prepare_model_inputs(pre_event, post_event, area, spec, output_dir) -> PreparedI
   **归一化不做**：`spec.normalization` 原样记录，`normalization_applied=false`，留给 C2 适配器按其清单约定执行。
 - 返回 `PreparedInputs`（同上结构，`bands` 为 `spec.bands`，`grid.pixel_size_*` 为米）。
 
-真实数据拒绝证据：`docs/stage4/r1_stage4_evidence/model_inputs/model_inputs_zhuozhou_s2_rejection.json`
+真实数据拒绝证据：`docs/stage4/r1_delivery/03_evidence/model_inputs/model_inputs_zhuozhou_s2_rejection.json`
 （涿州 S2 10 m + 冻结 v2 清单 → `INPUT_INVALID: 灾后影像像元尺寸 (10, 10) m 超出模型输入规格 [0.1, 1] m`）。
-正例（0.5 m 合成 RGB）见单元测试与 `docs/stage4/r1_stage4_evidence/`。
+正例（0.5 m 合成 RGB）见单元测试与 `docs/stage4/r1_delivery/03_evidence/`。
 
 ## 5 同名点配准检查（`modules/data/registration.py`）
 
@@ -119,7 +119,7 @@ check_registration_points(ortho, checkpoints, target_crs, *, output_dir=None, gc
   点数 < `minimum_points` → warning。
 - `output_dir` 给出时写 `registration_check.json`（`RasterValidationReport` v2）与 `registration_check.png`
   （正射底图 + 检查点误差着色 + 编号）。CLI：`python scripts/stage4_registration_check.py ...`。
-- 注意：仓库内只有**合成**正射与为演示构造的合成点（`docs/stage4/r1_stage4_evidence/registration_demo/`，得到
+- 注意：仓库内只有**合成**正射与为演示构造的合成点（`docs/stage4/r1_delivery/03_evidence/registration_demo/`，得到
   RMSE 0.173 m / max 0.224 m / 6 点中 1 点落在 NoData 带无法判读），它只证明工具算得对，**不是任何真实案例的精度证据**；
   真实案例尚无独立检查点，RMSE 状态为“未知”。
 
@@ -140,4 +140,4 @@ check_registration_points(ortho, checkpoints, target_crs, *, output_dir=None, gc
 | C1 | `assets.json`、`ortho_metadata.json`、`ortho_clip_report.json`、`preparation.json`；错误码（`INPUT_MISSING/INPUT_INVALID/CRS_MISMATCH/NO_VALID_PIXELS/GRID_MISMATCH/PROCESSING_FAILED`） |
 | C2 | `prepare_model_inputs` 输出（band 顺序按 spec）、`tile_windows.json`、`preparation.json`（归一化记录，未应用） |
 
-回执：`docs/stage4/r1_function_receipt.csv`（按 `函数交接与验收.csv` 的 R1 五行填写；复核人/结论留空待下游签认）。
+回执：`docs/stage4/r1_delivery/04_receipts/r1_function_receipt.csv`（按 `函数交接与验收.csv` 的 R1 五行填写；复核人/结论留空待下游签认）。

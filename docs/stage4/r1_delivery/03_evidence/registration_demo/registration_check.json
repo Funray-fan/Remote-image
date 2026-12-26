@@ -36,7 +36,7 @@
     "1 个检查点落在正射有效像元之外（行号 [6]），记为无法判读，不计入残差"
   ],
   "artifacts": {
-    "registration_check": "docs/stage4/r1_stage4_evidence/registration_demo/registration_check.json",
-    "registration_check_figure": "docs/stage4/r1_stage4_evidence/registration_demo/registration_check.png"
+    "registration_check": "docs/stage4/r1_delivery/03_evidence/registration_demo/registration_check.json",
+    "registration_check_figure": "docs/stage4/r1_delivery/03_evidence/registration_demo/registration_check.png"
   }
 }

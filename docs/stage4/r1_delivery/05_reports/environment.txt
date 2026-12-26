@@ -1,0 +1,8 @@
+﻿python 3.14.10
+rasterio 1.5.2
+geopandas 1.2.0
+shapely 2.2.0
+pyproj 3.8.0
+jsonschema 4.26.0
+pillow 13.0.0
+numpy 2.5.4

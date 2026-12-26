@@ -1,7 +1,7 @@
 # 研究区与数据来源（阶段四 R1 初稿）
 
 对应任务书 v1.1 R1「工作内容」第 1–3 条与 12 月 31 日 / 1 月 15 日交付项。
-配套机器可读清单：`data/manifests/r1_stage4_case_data.json`（下称“数据清单”）。
+配套机器可读清单：`docs/stage4/r1_delivery/02_data_manifest/r1_stage4_case_data.json`（下称“数据清单”）。
 
 > 结论先行：前三阶段的真实数据都在卫星侧（Sentinel-1 雷达、Sentinel-2 光学、OSM 建筑/道路）；
 > **本机没有任何本届项目采集的重叠无人机航片，也没有同事件真实正射、独立检查点或建筑损毁真值**。
@@ -19,8 +19,8 @@
 - 阶段边界声明：涿州、天津、xBD 训练样本、个人光学图、模拟路网是彼此独立的案例，不得拼成同一场灾害的实测故事；
   xBD 的损毁标签只用于模型训练/独立评估，不作为本清单中任一洪水事件的“真值”。
 - 范围图（EPSG:32650 米制，东西南北向）：
-  - 主案例：`docs/data/figures/r1_stage4/zhuozhou_scope.png`
-  - 备选：`docs/data/figures/r1_stage4/tianjin_scope.png`
+  - 主案例：`docs/stage4/r1_delivery/01_docs/figures/r1_stage4/zhuozhou_scope.png`
+  - 备选：`docs/stage4/r1_delivery/01_docs/figures/r1_stage4/tianjin_scope.png`
 
    图中红色 = 研究区工作范围框；蓝色实线 = S1 VV 雷达范围（10 m，已配准）；绿色虚线 = S2 光学范围
   （10 m，已配准）；灰线 = OSM 道路；橙点 = 研究区内选中的 OSM 建筑。图中明确标注“无真实无人机航片/正射（缺口）”。
@@ -87,9 +87,9 @@
 | 航片清点/去重/平铺/清单/重建数核对 | `tests/unit/r1/test_stage4_photos.py`（6 项） | 通过：重复按 sha256 剔除、不可读剔除、同名改 `__2`、`flight.csv` 14 列、`included=true` 行数 == 顶层影像数；GCP 与检查点重合被拒；子目录残留会 warning |
 | 两期共同网格与联合有效掩膜 | `tests/unit/r1/test_stage4_prepare_pair.py`（6 项） | 通过：同网格、CRS 不一致可重投影、NoData 块剔除、无交集/无共同有效/缺 CRS/网格不自洽被拒 |
 | 模型输入规格校验 | `tests/unit/r1/test_stage4_model_inputs.py`（3 项 + 7 子用例） | 通过：波段按 spec 重排、缺带/超分辨率/UAV 来源/缺灾前/时相倒置/ NaN 归一化被拒；未应用归一化并如实记录 |
-| 真实天津 S1 双时相 `prepare_pair` | `docs/stage4/r1_stage4_evidence/prepare_pair_tianjin/preparation.json` | 有效 4,602,549 / 4,617,316（0.996802），与前期 `radar_prepared` 的 valid 计数一致；约 1.1 s |
-| 真实涿州 S2 10 m 送冻结模型规格 | `docs/stage4/r1_stage4_evidence/model_inputs/model_inputs_zhuozhou_s2_rejection.json` | 正确拒绝：`INPUT_INVALID`（10 m 超出 0.1–1.0 m） |
-| 同名点配准检查（合成演示） | `docs/stage4/r1_stage4_evidence/registration_demo/` | 6 点中 5 点可判读（1 点落在 NoData 带 → 无法判读），RMSE 0.173 m / max 0.224 m；**仅工具自检，非真实精度** |
+| 真实天津 S1 双时相 `prepare_pair` | `docs/stage4/r1_delivery/03_evidence/prepare_pair_tianjin/preparation.json` | 有效 4,602,549 / 4,617,316（0.996802），与前期 `radar_prepared` 的 valid 计数一致；约 1.1 s |
+| 真实涿州 S2 10 m 送冻结模型规格 | `docs/stage4/r1_delivery/03_evidence/model_inputs/model_inputs_zhuozhou_s2_rejection.json` | 正确拒绝：`INPUT_INVALID`（10 m 超出 0.1–1.0 m） |
+| 同名点配准检查（合成演示） | `docs/stage4/r1_delivery/03_evidence/registration_demo/` | 6 点中 5 点可判读（1 点落在 NoData 带 → 无法判读），RMSE 0.173 m / max 0.224 m；**仅工具自检，非真实精度** |
 
 ## 6 复跑方式（项目根目录，激活 `.venv` 或设置 `PYTHONPATH=src`）
 
@@ -112,7 +112,7 @@ python scripts/register_stage3_ortho.py --help
 python scripts/stage4_registration_check.py --ortho <ortho.tif> --asset-id <id> \
   --checkpoints checkpoints.csv --target-crs EPSG:32650 --output-dir <out> [--gcp gcp_list.txt]
 
-# 6) prepare_pair / prepare_model_inputs 的调用见 docs/data/R1_STAGE4_HANDOFF.md 与测试
+# 6) prepare_pair / prepare_model_inputs 的调用见 docs/stage4/r1_delivery/01_docs/R1_STAGE4_HANDOFF.md 与测试
 ```
 
 ## 7 下游复核点

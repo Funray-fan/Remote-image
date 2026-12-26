@@ -13,5 +13,5 @@
 注意：`registration_demo` 的点是为验证计算而构造的合成点，**不得**引用为任何真实案例的定位精度；
 两个真实案例目前无独立检查点（缺口 G3），绝对定位精度为“未知”。
 
-函数与参数的详细说明见 `docs/data/R1_STAGE4_HANDOFF.md`；主备案例与许可见
-`docs/data/R1_STAGE4_CASES.md`、`data/manifests/r1_stage4_case_data.json`。
+函数与参数的详细说明见 `docs/stage4/r1_delivery/01_docs/R1_STAGE4_HANDOFF.md`；主备案例与许可见
+`docs/stage4/r1_delivery/01_docs/R1_STAGE4_CASES.md`、`docs/stage4/r1_delivery/02_data_manifest/r1_stage4_case_data.json`。
