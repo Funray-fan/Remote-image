@@ -5,6 +5,7 @@ import argparse
 import csv
 import hashlib
 import json
+import os
 import re
 import time
 from collections.abc import Callable, Mapping
@@ -12,6 +13,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any, Literal
+from urllib.parse import urlsplit
 
 from remote_image.core.contracts import (
     AssetRecord,
@@ -230,10 +232,12 @@ def load_stage4_config(path: Path, project_root: Path) -> Stage4Config:
     return config
 
 
-def run_stage4(config: Stage4Config) -> PipelineRunResult:
+def run_stage4(
+    config: Stage4Config, *, on_step: Callable[[str, str], None] | None = None,
+) -> PipelineRunResult:
     """Run one Stage 4 request and write its isolated summary and run manifest."""
 
-    return _run_stage4(config, _default_backend())
+    return _run_stage4(config, _default_backend(), on_step=on_step)
 
 
 def assemble_decision(
@@ -382,10 +386,10 @@ def _validate_catalog(config: Stage4Config) -> None:
         pre = entries[config.pre_event_id]["asset"]
         post = entries[config.post_satellite_id]["asset"]
         try:
-            if _parse_datetime(pre["acquired_at"], "pre_event_id.acquired_at") > _parse_datetime(
+            if _parse_datetime(pre["acquired_at"], "pre_event_id.acquired_at") >= _parse_datetime(
                 post["acquired_at"], "post_satellite_id.acquired_at"
             ):
-                raise ValueError("灾前影像时相晚于灾后影像")
+                raise ValueError("灾前影像时相必须早于灾后影像")
         except ValueError as exc:
             raise ValueError(f"satellite_pair 时相无效：{exc}") from exc
     elif config.mode == "cross_sensor_eval":
@@ -414,7 +418,10 @@ def _validate_catalog(config: Stage4Config) -> None:
             raise ValueError("ortho_asset_path 与台账的时相或替代标记不一致")
 
 
-def _run_stage4(config: Stage4Config, backend: _Stage4Backend) -> PipelineRunResult:
+def _run_stage4(
+    config: Stage4Config, backend: _Stage4Backend, *,
+    on_step: Callable[[str, str], None] | None = None,
+) -> PipelineRunResult:
     validate_stage4_config(config)
     run_dir = config.project_root / "outputs" / config.event_id / "stage4" / config.run_id
     if run_dir.exists():
@@ -433,6 +440,8 @@ def _run_stage4(config: Stage4Config, backend: _Stage4Backend) -> PipelineRunRes
         if state["stopped"]:
             return None
         started = time.perf_counter()
+        if on_step is not None:
+            on_step(name, "running")
         try:
             value = operation()
             step_records.append({
@@ -440,6 +449,8 @@ def _run_stage4(config: Stage4Config, backend: _Stage4Backend) -> PipelineRunRes
                 "status": "pass",
                 "duration_seconds": round(time.perf_counter() - started, 6),
             })
+            if on_step is not None:
+                on_step(name, "pass")
             return value
         except Exception as exc:
             error = {"step": name, "type": type(exc).__name__, "message": str(exc)}
@@ -447,6 +458,8 @@ def _run_stage4(config: Stage4Config, backend: _Stage4Backend) -> PipelineRunRes
             step_records.append({"name": name, "status": "fail", **error,
                                  "duration_seconds": round(time.perf_counter()-started, 6)})
             warnings.append(f"{name} 未完成：{type(exc).__name__}: {exc}")
+            if on_step is not None:
+                on_step(name, "fail")
             if required:
                 state["status"] = "failed"
                 state["stopped"] = True
@@ -458,7 +471,7 @@ def _run_stage4(config: Stage4Config, backend: _Stage4Backend) -> PipelineRunRes
         ortho_asset, ortho_bundle, coverage_report = _prepare_orthophoto(
             config, backend, attempt, artifacts, reports, warnings
         )
-        damage_result = _prepare_damage(config, backend, attempt, catalog, ortho_asset, artifacts, warnings)
+        damage_result = _prepare_damage(config, backend, attempt, catalog, ortho_asset, artifacts, reports, warnings)
         satellite_post = (
             catalog.get(config.post_satellite_id).asset
             if config.post_satellite_id in catalog else None
@@ -500,8 +513,7 @@ def _run_stage4(config: Stage4Config, backend: _Stage4Backend) -> PipelineRunRes
         elif not state["stopped"]:
             warnings.append("未同时具备已通过核查结果、路网与救援点，跳过路线与重点区决策。")
 
-        has_review_output = artifacts.get("review_result") or artifacts.get("decision_comparison")
-        if has_review_output and not state["stopped"]:
+        if not state["stopped"]:
             _write_layer_manifest(config, ortho_asset, artifacts, run_dir)
 
         finished_at = utc_now()
@@ -558,7 +570,7 @@ def _run_stage4(config: Stage4Config, backend: _Stage4Backend) -> PipelineRunRes
             finished_at=finished_at,
             warnings=tuple(dict.fromkeys(warnings)),
         )
-        write_run_summary(result, summary_path)
+        _publish_summary(result, summary_path)
         return result
     except Exception as exc:
         errors.append({"step": "run_stage4", "type": type(exc).__name__, "message": str(exc)})
@@ -594,8 +606,14 @@ def _run_stage4(config: Stage4Config, backend: _Stage4Backend) -> PipelineRunRes
             finished_at=finished_at,
             warnings=tuple(dict.fromkeys(warnings)),
         )
-        write_run_summary(result, summary_path)
+        _publish_summary(result, summary_path)
         return result
+
+
+def _publish_summary(result: PipelineRunResult, path: Path) -> None:
+    draft = path.with_suffix(".tmp")
+    write_run_summary(result, draft)
+    draft.replace(path)
 
 
 def _prepare_orthophoto(config, backend, attempt, artifacts, reports, warnings):
@@ -607,15 +625,13 @@ def _prepare_orthophoto(config, backend, attempt, artifacts, reports, warnings):
         asset = attempt("load_ortho_asset", lambda: _load_ortho_asset(config), required=True)
     elif config.orthomosaic_request is not None:
         request = config.orthomosaic_request
+        flight = attempt(
+            "read_flight_metadata", lambda: _flight_metadata(request.image_directory, config), required=True,
+        )
+        if flight is None:
+            return None, None, None
         built = attempt("build_orthomosaic", lambda: backend.build_orthomosaic(request), required=True)
         if built is not None:
-            flight = attempt(
-                "read_flight_metadata",
-                lambda: _flight_metadata(request.image_directory, config),
-                required=True,
-            )
-            if flight is None:
-                return None, None, None
             source, license_id, acquired_at = flight
             bundle = attempt(
                 "register_ortho",
@@ -638,6 +654,7 @@ def _prepare_orthophoto(config, backend, attempt, artifacts, reports, warnings):
                 artifacts["ortho"] = asset.path
                 artifacts["ortho_quality"] = Path(bundle.artifacts["ortho_clip_report"])
                 reports["orthophoto_quality"] = Path(bundle.artifacts["ortho_clip_report"])
+                reports["ortho_clip_quality"] = Path(bundle.artifacts["ortho_clip_report"])
     if asset is None:
         return None, bundle, None
     if asset.source_type not in {"uav_orthomosaic", "public_orthomosaic"} and not asset.is_substitute:
@@ -689,15 +706,22 @@ class _CatalogAsset:
     record: AssetRecord
 
 
-def _prepare_damage(config, backend, attempt, catalog, ortho_asset, artifacts, warnings):
+def _prepare_damage(config, backend, attempt, catalog, ortho_asset, artifacts, reports, warnings):
     damage = None
     if config.damage_result_path is not None:
         damage = attempt("load_damage_result", lambda: _load_damage_result(config), required=False)
     if config.mode == "satellite_pair":
         pre = catalog[config.pre_event_id].asset
         post = catalog[config.post_satellite_id].asset
-        if attempt("validate_satellite_pair", lambda: backend.validate_raster_pair(pre, post), required=True) is None:
+        def validate_pair():
+            backend.validate_raster_pair(pre, post)
+            return True
+
+        if not attempt("validate_satellite_pair", validate_pair, required=True):
             return None
+        for phase, asset in (("pre", pre), ("post", post)):
+            path = run_output_dir(config, f"satellite_{phase}.json")
+            artifacts[f"satellite_{phase}"] = _write_json(path, _asset_payload(asset, config.project_root))
     if damage is not None:
         _record_damage(damage, config, artifacts)
         return damage
@@ -758,6 +782,8 @@ def _prepare_damage(config, backend, attempt, catalog, ortho_asset, artifacts, w
                     required=False,
                 ) if report_valid else None
                 if applicability is not None:
+                    location = run_output_dir(config, "applicability.json")
+                    reports["applicability"] = _write_json(location, _report_payload(applicability, config.project_root))
                     warnings.extend(applicability.warnings)
                     if applicability.applicability == "applicable" and applicability.status != "fail":
                         pre = catalog[config.pre_event_id].asset
@@ -803,6 +829,11 @@ def _prepare_review(config, backend, attempt, review_asset, graph, artifacts, re
             artifacts["review_template"] = Path(template.template_path)
             manifest = Path(template.template_path).with_suffix(".manifest.json")
             if manifest.is_file():
+                payload = json.loads(manifest.read_text(encoding="utf-8"))
+                if payload.get("study_area_id") == "unknown":
+                    payload["study_area_id"] = config.study_area_id
+                payload["orthophoto"] = _asset_payload(review_asset, config.project_root)
+                _write_json(manifest, payload)
                 artifacts["review_template_manifest"] = manifest
             warnings.append("仅生成待核查模板，没有人工结论；不得将空白模板用于道路更新。")
         return None
@@ -823,11 +854,11 @@ def _prepare_review(config, backend, attempt, review_asset, graph, artifacts, re
     if reviewer_id is None:
         warnings.append("核查表缺少单一 reviewer_id；请补齐后使用新 run_id 重跑。")
         return None
-    raw = attempt(
-        "ingest_review",
-        lambda: backend.ingest_review(config.review_path, config.event_id, reviewer_id),
-        required=False,
-    )
+    def ingest():
+        source = _snapshot_review_input(config, review_asset)
+        return backend.ingest_review(source, config.event_id, reviewer_id)
+
+    raw = attempt("ingest_review", ingest, required=False)
     if raw is None:
         return None
     qa = attempt(
@@ -856,6 +887,10 @@ def _prepare_review(config, backend, attempt, review_asset, graph, artifacts, re
     if joined.meta.event_id != config.event_id or joined.meta.study_area_id != config.study_area_id:
         warnings.append("人工核查结果的事件或研究区与任务配置不一致，停止道路更新。")
         return None
+    descriptor = to_payload(joined)
+    descriptor["artifacts"] = {key: _public_location(path, config.project_root)
+                               for key, path in joined.artifacts.items()}
+    artifacts["review_descriptor"] = _write_json(run_output_dir(config, "review_result.json"), descriptor)
     for key, path in joined.artifacts.items():
         artifacts[f"review.{key}"] = Path(path)
         if key in {"review_result", "review_layer"}:
@@ -1316,6 +1351,15 @@ def _write_layer_manifest(
             "orthophoto", config.event_id, "raster", ortho.path, config.target_crs,
             (ortho.asset_id,), "重点区正射",
         ))
+    layers.append(MapLayerSpec(
+        "study_area", config.event_id, "vector", config.area_path,
+        "EPSG:4326", (), "研究区边界", {"color": "#64748b"},
+    ))
+    if config.buildings_path is not None:
+        layers.append(MapLayerSpec(
+            "building_footprints", config.event_id, "vector", config.buildings_path,
+            "EPSG:4326", (), "灾前建筑轮廓", {"color": "#d97706"},
+        ))
     definitions = (
         ("review_result", "review_result", "vector", "人工核查结果"),
         ("road_state_update.effective_road_states", "effective_road_states", "vector", "核查后道路状态"),
@@ -1395,10 +1439,34 @@ def _validate_review_manifest(config: Stage4Config, asset: RasterAsset) -> bool:
     payload = json.loads(manifest_path.read_text(encoding="utf-8"))
     if payload.get("event_id") != config.event_id:
         raise ValueError("核查模板 manifest 的 event_id 不一致")
+    if payload.get("study_area_id", config.study_area_id) != config.study_area_id:
+        raise ValueError("核查模板 manifest 的 study_area_id 不一致")
     ortho = payload.get("orthophoto")
     if not isinstance(ortho, dict) or ortho.get("asset_id") != asset.asset_id:
         raise ValueError("核查记录使用的正射资产与本次配置不一致")
     return True
+
+
+def _snapshot_review_input(config: Stage4Config, asset: RasterAsset) -> Path:
+    """Keep R2's imported CSV and QA next to this run, isolated from future imports."""
+    source = config.review_path
+    staged = run_output_dir(config, "review_input/source.csv")
+    staged.parent.mkdir(parents=True, exist_ok=True)
+    with source.open(encoding="utf-8-sig", newline="") as original:
+        reader = csv.DictReader(original)
+        with staged.open("w", encoding="utf-8-sig", newline="") as target:
+            writer = csv.DictWriter(target, fieldnames=reader.fieldnames)
+            writer.writeheader()
+            for row in reader:
+                uri = row.get("evidence_uri", "").strip()
+                if uri and not urlsplit(uri).scheme:
+                    evidence = (source.parent / uri).resolve()
+                    row["evidence_uri"] = Path(os.path.relpath(evidence, staged.parent)).as_posix()
+                writer.writerow(row)
+    manifest = json.loads(source.with_suffix(".manifest.json").read_text(encoding="utf-8"))
+    manifest["orthophoto"] = to_payload(asset)
+    _write_json(staged.with_suffix(".manifest.json"), manifest)
+    return staged
 
 
 def _input_hashes(config: Stage4Config) -> dict[str, str]:

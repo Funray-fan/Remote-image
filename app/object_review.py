@@ -68,12 +68,13 @@ def save_verdict(folder,building,reviewer,verdict,notes):
     temp.replace(target)
 
 
+def review_history(folder):
+    return [json.loads(path.read_text(encoding="utf-8"))
+            for path in sorted((folder / "manual_reviews").glob("*.json"))]
+
+
 def records(folder):
-    latest = {}
-    for path in sorted((folder/"manual_reviews").glob("*.json")):
-        row = json.loads(path.read_text(encoding="utf-8"))
-        latest[row["building_id"]] = row
-    return latest
+    return {row["building_id"]: row for row in review_history(folder)}
 
 
 def queue(frame,latest):

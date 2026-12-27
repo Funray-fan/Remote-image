@@ -34,6 +34,8 @@ def render_damage_layer(event_id: str, result: DamageResult, handle: MapHandle, 
 
 def show_building_detail(event_id: str, layer_id: str, building_id: str) -> FeatureDetail:
     from .public_stage2 import show_building_detail as detail
+    if stage3.owns_layer(layer_id):
+        return stage3.query_feature(event_id, layer_id, building_id)
     return detail(event_id, layer_id, building_id)
 
 
