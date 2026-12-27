@@ -12,6 +12,8 @@ from remote_image.core.contracts import (
     SARPreprocessSpec, StudyArea,
 )
 from remote_image.modules.data import ortho as _ortho
+from remote_image.modules.data import model_inputs as _model_inputs
+from remote_image.modules.data import preparation as _preparation
 
 
 def register_asset(asset: RasterAsset, record: AssetRecord, catalog: Path) -> AssetRecord:
@@ -31,11 +33,11 @@ def preprocess_sar(source_path: Path, input_record: AssetRecord, spec: SARPrepro
 
 
 def prepare_pair(pre: RasterAsset, post: RasterAsset, area: StudyArea, target_crs: str, grid: GridSpec, resampling: ResamplingName, output_dir: Path) -> PreparedInputs:
-    raise NotImplementedError("R1: 统一前后影像网格并记录有效掩膜")
+    return _preparation.prepare_pair(pre, post, area, target_crs, grid, resampling, output_dir)
 
 
 def prepare_model_inputs(pre: RasterAsset | None, post: RasterAsset, area: StudyArea, spec, output_dir: Path) -> PreparedInputs:
-    raise NotImplementedError("R1: 按 C2 提前交付的 ModelInputSpec 准备模型输入")
+    return _model_inputs.prepare_model_inputs(pre, post, area, spec, output_dir)
 
 
 def clip_to_area(asset: RasterAsset, area: StudyArea, target_crs: str, output_path: Path, resampling: ResamplingName) -> RasterAsset:

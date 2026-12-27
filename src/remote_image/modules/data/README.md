@@ -27,3 +27,18 @@
 ## 已处理案例
 
 天津海河洪水与涿州洪水的 GeoJSON 和 R1 `outputs/<event>/stage1/` 结果存放于本分支。文件来源、许可、用途限制和 SHA-256 见 `data/manifests/r1_stage1_delivery.json`。OSM 衍生 GeoJSON 按 ODbL 使用并署名 OpenStreetMap contributors；AOI 是数据检索近似框，阻断道路未被推断或伪造。
+
+## R1 阶段四：数据准备、登记与配准（v1.1）
+
+- `photos.py`：`inventory_raw_photos` 升级（递归、可读性、sha256 重复、EXIF 相机/时间/GPS、缺失统计）；
+  `prepare_flight_directory` 生成平铺无重名 `raw_photos/` + `flight.csv` + 可选 `gcp_list.txt`/`checkpoints.csv`；
+  `reconcile_reconstruction_inputs` 核对清单 `included` 行数与 R3 重建入口顶层影像数。
+- `preparation.py`：R1-04 `prepare_pair` 已实现——两期共同网格、联合有效掩膜、`preparation.json`，
+  拒绝无重叠/无投影/无共同有效像元。
+- `model_inputs.py`：R1-05 `prepare_model_inputs` 已实现——按 `ModelInputSpec` 校验来源/波段/分辨率/时相，
+  选带排序、裁研究区、灾前重投影、tile 索引；归一化只记录不应用。
+- `registration.py`：`check_registration_points` 同名点残差（RMSE/最大误差/无法判读点）与配准检查图。
+- `interfaces.py`：`prepare_pair`、`prepare_model_inputs` 已绑定实现。
+- 命令行：`scripts/prepare_stage4_flight.py`、`scripts/stage4_registration_check.py`。
+- 说明与验收：`docs/stage4/r1_delivery/01_docs/R1_STAGE4_HANDOFF.md`、`docs/stage4/r1_delivery/01_docs/R1_STAGE4_CASES.md`、`docs/stage4/r1_delivery/02_data_manifest/r1_stage4_case_data.json`。
+- 测试：`python -m pytest tests/unit/r1 -q`（阶段四新增 20 项）。

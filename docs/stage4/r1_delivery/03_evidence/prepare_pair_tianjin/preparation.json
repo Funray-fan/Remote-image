@@ -1,0 +1,51 @@
+{
+  "schema_version": "2.0",
+  "report_type": "r1_prepare_pair",
+  "study_area_id": "tianjin_2023_flood_focus",
+  "target_crs": "EPSG:32650",
+  "resampling": "bilinear",
+  "grid": {
+    "transform": [
+      10.0,
+      0.0,
+      484420.0,
+      0.0,
+      -10.0,
+      4344540.0
+    ],
+    "width": 2078,
+    "height": 2222,
+    "pixel_size_x_m": 10.0,
+    "pixel_size_y_m": 10.0
+  },
+  "input_asset_ids": [
+    "tianjin_2023_flood_pre_VV",
+    "tianjin_2023_flood_post_VV"
+  ],
+  "output_assets": {
+    "pre_event": "tianjin_2023_flood_pre_VV_prepared",
+    "post_event": "tianjin_2023_flood_post_VV_prepared"
+  },
+  "artifacts": {
+    "pre_event": "pre_event.tif",
+    "post_event": "post_event.tif",
+    "valid_mask": "valid_mask.tif"
+  },
+  "metrics": {
+    "total_pixels": 4617316,
+    "valid_pixels": 4602549,
+    "valid_fraction": 0.996802,
+    "pre_valid_pixels": 4617316,
+    "post_valid_pixels": 4617316,
+    "area_pixels": 4602549,
+    "bands": 1,
+    "pre_dtype": "float32",
+    "post_dtype": "float32"
+  },
+  "warnings": [],
+  "created_at": "2026-12-26T11:11:56.130308+00:00",
+  "tool": {
+    "name": "remote_image.modules.data.preparation.prepare_pair",
+    "version": "1.0"
+  }
+}

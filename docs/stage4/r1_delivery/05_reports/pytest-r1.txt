@@ -1,0 +1,8 @@
+﻿................................                                  [100%]
+============================== warnings summary ===============================
+tests/unit/r1/test_stage4_registration.py: 18 warnings
+  D:\Projects\Remote-image-r1-stage4\src\remote_image\modules\data\registration.py:108: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+    col, row = inverse * (x, y)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+32 passed, 18 warnings, 7 subtests passed in 3.51s
