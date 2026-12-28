@@ -10,11 +10,11 @@
 
 set -euo pipefail
 
-PROJECT_DIR="${PROJECT_DIR:-/eaas/default/groups/public_cluster/home/u202530506116/Remote-image-stage4-c2}"
+PROJECT_DIR="${PROJECT_DIR:-/home/u202530506116/Remote-image-stage4-c2}"
 PYTHON="${PYTHON:-/home/u202530506116/app/miniconda3/envs/torch/bin/python}"
 DATASET_MANIFEST="${DATASET_MANIFEST:-$PROJECT_DIR/outputs/c2_cluster/dataset_manifest.json}"
-COMBINED_BASE="${COMBINED_BASE:-/eaas/default/groups/public_cluster/home/u202530506116/Remote-image-C2-clean/models/damage-two-stage-hierarchical-r50/v1/model.pt}"
-CLASSIFIER_BASE="${CLASSIFIER_BASE:-/eaas/default/groups/public_cluster/home/u202530506116/Remote-image-C2-clean/checkpoints/building_damage_hierarchical/best_model.pth}"
+COMBINED_BASE="${COMBINED_BASE:-/home/u202530506116/Remote-image-C2-clean/models/damage-two-stage-hierarchical-r50/v1/model.pt}"
+CLASSIFIER_BASE="${CLASSIFIER_BASE:-/home/u202530506116/Remote-image-C2-clean/checkpoints/building_damage_hierarchical/best_model.pth}"
 if [ -z "${BASE_CHECKPOINT:-}" ]; then
   if [ -f "$COMBINED_BASE" ]; then
     BASE_CHECKPOINT="$COMBINED_BASE"

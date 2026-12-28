@@ -14,7 +14,7 @@ same GPU allocation. The job reads train/val only and does not evaluate test.
 On the remote cluster:
 
 ```bash
-cd /eaas/default/groups/public_cluster/home/u202530506116
+cd /home/u202530506116
 bash Remote-image-stage4-c2/cluster/submit_c2_stage4_training.sh
 ```
 
@@ -23,8 +23,8 @@ If the repository has not been cloned yet:
 ```bash
 git clone --branch feature/c2-stage4-eval \
   https://github.com/Funray-fan/Remote-image.git \
-  /eaas/default/groups/public_cluster/home/u202530506116/Remote-image-stage4-c2
-bash /eaas/default/groups/public_cluster/home/u202530506116/Remote-image-stage4-c2/cluster/submit_c2_stage4_training.sh
+  /home/u202530506116/Remote-image-stage4-c2
+bash /home/u202530506116/Remote-image-stage4-c2/cluster/submit_c2_stage4_training.sh
 ```
 
 Fast smoke test:

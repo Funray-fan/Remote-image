@@ -5,12 +5,12 @@ set -euo pipefail
 
 REPO_URL="${REPO_URL:-https://github.com/Funray-fan/Remote-image.git}"
 BRANCH="${BRANCH:-feature/c2-stage4-eval}"
-PROJECT_DIR="${PROJECT_DIR:-/eaas/default/groups/public_cluster/home/u202530506116/Remote-image-stage4-c2}"
-SOURCE_MANIFEST_DIR="${SOURCE_MANIFEST_DIR:-/eaas/default/groups/public_cluster/home/u202530506116/Remote-image-C2-clean/data_manifests}"
-DATA_ROOT="${DATA_ROOT:-/eaas/default/groups/public_cluster/home/u202530506116/xbd_data}"
-BUILDING_LABELS="${BUILDING_LABELS:-/eaas/default/groups/public_cluster/home/u202530506116/xbd_building_labels/building_labels.csv}"
-COMBINED_BASE="${COMBINED_BASE:-/eaas/default/groups/public_cluster/home/u202530506116/Remote-image-C2-clean/models/damage-two-stage-hierarchical-r50/v1/model.pt}"
-CLASSIFIER_BASE="${CLASSIFIER_BASE:-/eaas/default/groups/public_cluster/home/u202530506116/Remote-image-C2-clean/checkpoints/building_damage_hierarchical/best_model.pth}"
+PROJECT_DIR="${PROJECT_DIR:-/home/u202530506116/Remote-image-stage4-c2}"
+SOURCE_MANIFEST_DIR="${SOURCE_MANIFEST_DIR:-/home/u202530506116/Remote-image-C2-clean/data_manifests}"
+DATA_ROOT="${DATA_ROOT:-/home/u202530506116/xbd_data}"
+BUILDING_LABELS="${BUILDING_LABELS:-/home/u202530506116/xbd_building_labels/building_labels.csv}"
+COMBINED_BASE="${COMBINED_BASE:-/home/u202530506116/Remote-image-C2-clean/models/damage-two-stage-hierarchical-r50/v1/model.pt}"
+CLASSIFIER_BASE="${CLASSIFIER_BASE:-/home/u202530506116/Remote-image-C2-clean/checkpoints/building_damage_hierarchical/best_model.pth}"
 PYTHON="${PYTHON:-/home/u202530506116/app/miniconda3/envs/torch/bin/python}"
 MANIFEST_DIR="${MANIFEST_DIR:-$PROJECT_DIR/outputs/c2_cluster}"
 
