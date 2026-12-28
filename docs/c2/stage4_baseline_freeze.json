@@ -1,0 +1,104 @@
+{
+  "schema_version": "stage4-c2-freeze-1.0",
+  "status": "frozen_with_external_dependencies",
+  "frozen_at": "2026-12-28",
+  "deadline_scope": "第四阶段 2026-12-31 前 C2 冻结输入、接口、原模型基线及证据清单",
+  "baseline_model": {
+    "model_name": "damage-two-stage-hierarchical-r50",
+    "model_version": "v1",
+    "weights_sha256": "77bbe65181d5e66a48bb3e6905bcba86fb45f6148ae12cd1c1360318867de2b3",
+    "weights_bytes": 220291694,
+    "evaluation_source": "docs/c2/evaluation_v2.json",
+    "evaluation_sha256": "c86ad1026edf4d7776217aa03bb3fc0874381e7efd7a2c3d55e16fcb65494e6d"
+  },
+  "baseline_metrics": {
+    "dataset_name": "xBD",
+    "dataset_version": "event-split-2026-11-18",
+    "split": "test",
+    "sample_count": 39464,
+    "localization_f1": 0.7564214666726501,
+    "building_accuracy_given_footprints": 0.8324802351510238,
+    "macro_f1_damage4_given_footprints": 0.4005539365081763,
+    "minor_damage_f1": 0.0005256241787122207,
+    "major_damage_f1": 0.09807355516637477
+  },
+  "frozen_event_split": {
+    "train": {
+      "images": 1967,
+      "events": [
+        "guatemala-volcano",
+        "hurricane-florence",
+        "hurricane-matthew",
+        "hurricane-michael",
+        "santa-rosa-wildfire",
+        "socal-fire"
+      ]
+    },
+    "val": {
+      "images": 440,
+      "events": [
+        "hurricane-harvey",
+        "mexico-earthquake"
+      ]
+    },
+    "test": {
+      "images": 392,
+      "events": [
+        "midwest-flooding",
+        "palu-tsunami"
+      ]
+    }
+  },
+  "c2_interfaces": {
+    "C2-01": "implemented",
+    "C2-02": "implemented_not_yet_executed",
+    "C2-03": "implemented",
+    "C2-04": "implemented",
+    "C2-05": "implemented",
+    "C2-06": "implemented",
+    "C2-07": "existing_requires_final_acceptance",
+    "C2-08": "existing_requires_final_acceptance"
+  },
+  "evaluation_contract": {
+    "separate_reports": [
+      "localization",
+      "classification_with_ground_truth_footprints",
+      "end_to_end_localization_plus_classification"
+    ],
+    "end_to_end_match": "one-to-one maximum matching, primary IoU threshold 0.50",
+    "wrong_class_accounting": "true class FN plus predicted class FP",
+    "unclassified_policy": "retain in outputs and metrics",
+    "zero_denominator_f1": null,
+    "four_class_signoff": "requires all four true classes to have labeled support"
+  },
+  "target": {
+    "macro_f1_damage4_min": 0.6,
+    "minor_damage_must_exceed_frozen_baseline": true,
+    "major_damage_must_exceed_frozen_baseline": true
+  },
+  "evidence": {
+    "branch": "feature/c2-stage4-eval",
+    "remote": "origin/feature/c2-stage4-eval",
+    "commits": [
+      "e779adb",
+      "1a8d70c"
+    ],
+    "c2_tests_without_torch_modules": "56 passed, 2 subtests passed",
+    "public_v2_contract_tests": "35 passed, 49 subtests passed",
+    "framework_document": "docs/c2/stage4_evaluation_framework.md",
+    "cluster_jobs": [
+      "cluster/c2_stage4_train_array.slurm",
+      "cluster/submit_c2_stage4_training.sh"
+    ]
+  },
+  "external_dependencies_not_owned_by_c2_pre1231_freeze": [
+    "R2第四阶段冻结独立标注区尚未发布",
+    "R1真实大影像和正射不在Git",
+    "集群训练作业模板已冻结，实际提交等待用户提供GPU环境路径与作业提交入口"
+  ],
+  "do_not_claim": [
+    "尚未产生第四阶段新的真实测试精度",
+    "尚未证明模型达到0.60宏平均F1目标",
+    "xBD旧基线和临时mask连通域标签不能替代R2最终独立真值"
+  ]
+}
