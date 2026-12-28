@@ -17,7 +17,11 @@ from .uav import (
 
 
 def build_dataset(manifest: DatasetManifest) -> DatasetBundle:
-    raise NotImplementedError("C2: 按场景或影像对分组，防止切片泄漏")
+    """按事件和分组隔离样本，并拒绝重复输入与跨划分泄漏。"""
+
+    from .dataset import build_dataset as implementation
+
+    return implementation(manifest)
 
 
 def train_model(dataset: DatasetBundle, config: TrainingConfig) -> ModelArtifact:
@@ -25,7 +29,11 @@ def train_model(dataset: DatasetBundle, config: TrainingConfig) -> ModelArtifact
 
 
 def evaluate_model(artifact: ModelArtifact, split: DatasetSplit) -> EvaluationReport:
-    raise NotImplementedError("C2: 在独立测试集报告每类指标和限制")
+    """在冻结划分上汇总给定轮廓预测并生成 v2 EvaluationReport。"""
+
+    from .stage4 import evaluate_model as implementation
+
+    return implementation(artifact, split)
 
 
 def package_model(artifact: ModelArtifact, spec: ModelInputSpec, class_map: ClassMap, evaluation: EvaluationReport, output_dir: Path) -> ModelManifest:
