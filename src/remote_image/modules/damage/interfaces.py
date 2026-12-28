@@ -25,7 +25,11 @@ def build_dataset(manifest: DatasetManifest) -> DatasetBundle:
 
 
 def train_model(dataset: DatasetBundle, config: TrainingConfig) -> ModelArtifact:
-    raise NotImplementedError("C2: 训练一个建筑结构灾损主模型")
+    """按固定种子离线训练；实验策略由显式 CLI 或环境变量选择。"""
+
+    from .training import train_model as implementation
+
+    return implementation(dataset, config)
 
 
 def evaluate_model(artifact: ModelArtifact, split: DatasetSplit) -> EvaluationReport:
@@ -37,11 +41,19 @@ def evaluate_model(artifact: ModelArtifact, split: DatasetSplit) -> EvaluationRe
 
 
 def package_model(artifact: ModelArtifact, spec: ModelInputSpec, class_map: ClassMap, evaluation: EvaluationReport, output_dir: Path) -> ModelManifest:
-    raise NotImplementedError("C2: 打包不可变模型版本、输入规格和评估引用")
+    """创建不可变模型版本目录并生成 v2 ``ModelManifest``。"""
+
+    from .stage4_packaging import package_model_stage4
+
+    return package_model_stage4(artifact, spec, class_map, evaluation, output_dir)
 
 
 def predict(request: DamageRequest, options: InferenceOptions) -> DamageResult:
-    raise NotImplementedError("C2: 输出逐建筑 damage_vector、tile_index 和元数据")
+    """统一卫星预测入口，按清单校验后调用现有适配器。"""
+
+    from .prediction import predict as implementation
+
+    return implementation(request, options)
 
 
 def check_applicability(
