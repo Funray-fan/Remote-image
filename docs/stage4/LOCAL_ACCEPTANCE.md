@@ -1,6 +1,6 @@
 # 第四阶段本地整合验收
 
-本地分支 local/stage4-integration。R3 50f91c3、C3 004f3df（包含 R1 a9c1f3b、C1 cd55ae8）、C2 4307669。R2 沿用已集成的核查接口。未合并至公共分支。
+本机验收基线 local/stage4-integration（adbcecc），发布于 [integration/stage4](../../README.md)。R3 50f91c3、C3 004f3df（包含 R1 a9c1f3b、C1 cd55ae8）、C2 4307669。R2 沿用已集成的核查接口。保留独立分支，未合入 main。
 
 ## 运行
 

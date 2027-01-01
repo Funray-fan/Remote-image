@@ -50,6 +50,6 @@ python -m pytest tests/unit/c3/test_stage4.py tests/integration/test_c1_stage4.p
 
 ## 验收边界
 
-当前合成结果验证了网页、核查交接、R3 Stage 3 路线与地图展示。真实航片 ODM 重建、独立检查点定位精度、联网外的新机器安装和实地效果需在团队联调环境复验。R3 的 Stage 4 覆盖计算及决策比较尚未出现在已合入的分支，C3 分别展示现有快照和已登记的质量指标。C2 的 Stage 4 模型与真实输入由对应岗位另行验收。
+本页原始记录对应 C3 功能分支。第四阶段整合版已接入 R3 研究区覆盖、路线对照和本机实拍验收页。实拍材料单独交接，操作见[第四阶段整合说明](../stage4/LOCAL_ACCEPTANCE.md)。R2 独立标注和 C2 新模型的接入见[交接清单](../stage4/INTEGRATION_HANDOFF.md)。
 
 可编辑演示文稿、3 分钟演示、1 分钟备用录屏、四阶段截图及本机离线导出证据位于本地 outputs/c3-delivery/。组内复核以第四阶段 v1.1 的模板为准。
