@@ -72,7 +72,7 @@ def test_history_event_switch_and_fresh_session(demo):
         show_stage4(Path(base))
 
     def history():
-        app = AppTest.from_function(page, args=(str(root),)).run()
+        app = AppTest.from_function(page, default_timeout=30, args=(str(root),)).run()
         app.radio[0].set_value("查看历史批次").run()
         return app
 

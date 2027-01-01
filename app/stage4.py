@@ -116,8 +116,16 @@ def _load_request(root, path, entry):
 def show_stage4(project_root: Path, config_path: Path | None = None) -> PipelineRunResult | None:
     """Submit one validated C1 request, or recover an existing run from disk."""
     root = project_root.resolve()
-    st.title("第四阶段 · 灾情核查与救援")
-    workspace = st.radio("工作区", ("运行新任务", "查看历史批次"), horizontal=True, key="stage4-workspace")
+    st.markdown("<style>.stMainBlockContainer{padding-top:3.8rem;padding-bottom:2rem}</style>", unsafe_allow_html=True)
+    st.subheader("第四阶段 · 灾情核查与救援")
+    from app.stage4_acceptance import FLIGHT, show_acceptance
+    spaces = ["运行新任务", "查看历史批次"]
+    if (root / FLIGHT).is_file() and config_path is None:
+        spaces.insert(0, "验收展示")
+    workspace = st.radio("工作区", spaces, horizontal=True, key="stage4-workspace")
+    if workspace == "验收展示":
+        show_acceptance(root)
+        return None
     if workspace == "查看历史批次":
         _history(root)
         return None
@@ -235,13 +243,16 @@ def _case(root, case) -> None:
     if case.damage is None:
         message = ("本批没有可展示的模型输出。可在地图下按建筑编号独立判读。"
                    if case.mode == "satellite_pair" else "本批没有可展示的模型输出。可下载核查模板进行人工判读。")
+        if case.mode != "satellite_pair" and "review_template" not in case.artifacts:
+            message = "本批没有灾损预测结果，仅展示已登记的正射与核查资料。"
         st.info(message)
     _review_template(case, key)
 
     snapshots = list(case.decisions) or ["input"]
     if case.decisions:
         st.caption("本批核查使用配置中的基础路网独立重算。道路和重点区仅供现场核实与调度参考。")
-    snapshot = st.radio("地图视图", snapshots, format_func=PHASES.get, horizontal=True,
+    initial = snapshots.index("after") if run.event_id == "c3_stage4_demo_uav" and "after" in snapshots else 0
+    snapshot = st.radio("地图视图", snapshots, index=initial, format_func=PHASES.get, horizontal=True,
                         key=f"{key}-snapshot")
     threshold = 0.0
     if case.damage and case.mode != "satellite_pair":
@@ -295,11 +306,10 @@ def _imagery(case) -> None:
     if "orthomosaic_asset" in case.imagery:
         quality = case.reports.get("orthophoto_quality", {}).get("metrics", {})
         coverage = case.reports.get("ortho_coverage", {}).get("metrics", {})
-        clip = case.reports.get("ortho_clip_quality", {}).get("metrics", {})
-        fraction = coverage.get("coverage_ratio", clip.get("study_area_coverage"))
+        fraction = coverage.get("valid_ratio", coverage.get("coverage_ratio"))
         pixels = quality.get("valid_pixel_fraction")
-        coverage_label = f"{fraction:.1%}" if isinstance(fraction, (int, float)) else "未知"
-        pixel_label = f"{pixels:.1%}" if isinstance(pixels, (int, float)) else "未知"
+        coverage_label = f"{fraction:.2%}" if isinstance(fraction, (int, float)) else "未知"
+        pixel_label = f"{pixels:.2%}" if isinstance(pixels, (int, float)) else "未知"
         cols = st.columns(3)
         cols[0].metric("研究区有效覆盖", coverage_label)
         cols[1].metric("正射有效像元", pixel_label)

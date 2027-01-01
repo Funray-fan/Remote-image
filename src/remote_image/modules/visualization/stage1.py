@@ -344,7 +344,13 @@ def _raster_payload(layer: MapLayer, max_dimension: int = 512) -> tuple[str, tup
         raise VisualizationInputError(f"无法读取栅格 {layer.title}：{exc}") from exc
 
     band_count = values.shape[0]
-    if layer.palette:
+    if (layer.id.split(":")[-1] == "orthomosaic" and band_count >= 3
+            and values.dtype == np.uint8 and not layer.palette):
+        # Preserve rendered RGB orthophotos without independent channel stretching.
+        rgba = np.empty((height, width, 4), dtype=np.uint8)
+        rgba[:, :, :3] = values[:3].filled(0).transpose(1, 2, 0)
+        rgba[:, :, 3] = np.where(np.ma.getmaskarray(values[:3]).any(axis=0), 0, 255)
+    elif layer.palette:
         raw = np.asarray(values[0].filled(255))
         rgba = np.zeros((height, width, 4), dtype=np.uint8)
         for raw_value, color in layer.palette.items():

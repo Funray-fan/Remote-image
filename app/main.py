@@ -513,6 +513,8 @@ def _open_stage4(source: str) -> None:
 
 def main() -> None:
     st.set_page_config(page_title="Remote Image | 遥感灾情地图", layout="wide")
+    if st.query_params.get("stage") == "4" and "work-stage" not in st.session_state:
+        st.session_state["work-stage"] = STAGE4_LABEL
     stage = st.sidebar.radio("工作阶段", [
         "阶段一 · 洪水影响", "阶段二 · 建筑灾损", "阶段三 · 核查与救援", STAGE4_LABEL,
     ], key="work-stage")

@@ -109,6 +109,27 @@ class C1Stage4RuntimeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "禁止覆盖"):
                 run_stage4(config)
 
+    def test_ortho_checkpoints_are_forwarded_and_hashed(self):
+        path, payload = _write_config(self.root)
+        points = self.root / "checkpoints.csv"
+        points.write_text("reference_x,reference_y,measured_x,measured_y\n0,0,1,0\n", encoding="utf8")
+        payload["check_points_path"] = points.name
+        path.write_text(json.dumps(payload), encoding="utf8")
+        config = load_stage4_config(path, self.root)
+        backend = _template_backend(self.root, payload)
+        with patch.object(backend, "check_ortho", wraps=backend.check_ortho) as check, patch(
+            "remote_image.workflows.stage4._default_backend", return_value=backend
+        ):
+            run_stage4(config)
+        self.assertEqual(check.call_args.args[1], points.resolve())
+        run = self.root / "outputs" / EVENT / "stage4" / RUN / "run_manifest.json"
+        hashes = json.loads(run.read_text(encoding="utf8"))["input_sha256"]
+        self.assertEqual(hashes["check_points"], hashlib.sha256(points.read_bytes()).hexdigest())
+        payload["check_points_path"] = "../outside.csv"
+        path.write_text(json.dumps(payload), encoding="utf8")
+        with self.assertRaisesRegex(ValueError, "check_points_path"):
+            load_stage4_config(path, self.root)
+
     def test_cross_sensor_without_authorization_never_calls_predictor(self):
         config_path, payload = _write_config(self.root, mode="cross_sensor_eval", allow_cross=False)
         config = load_stage4_config(config_path, self.root)

@@ -90,6 +90,7 @@ class Stage4Config:
     allow_cross_sensor_inference: bool
     unknown_policy: Literal["exclude", "penalize"]
     project_root: Path
+    check_points_path: Path | None = None
 
 
 @dataclass(frozen=True)
@@ -130,7 +131,7 @@ def load_stage4_config(path: Path, project_root: Path) -> Stage4Config:
     if not isinstance(payload, dict):
         raise ValueError("config 最外层必须是对象")
     missing = sorted(_CONFIG_KEYS - set(payload))
-    extra = sorted(set(payload) - _CONFIG_KEYS)
+    extra = sorted(set(payload) - _CONFIG_KEYS - {"check_points_path"})
     if missing or extra:
         fields = [f"missing:{key}" for key in missing] + [f"unknown:{key}" for key in extra]
         raise ValueError("config 字段错误：" + ", ".join(fields))
@@ -224,7 +225,11 @@ def load_stage4_config(path: Path, project_root: Path) -> Stage4Config:
         allow_cross_sensor_inference=allow_cross,
         unknown_policy=unknown_policy,  # type: ignore[arg-type]
         project_root=root,
+        check_points_path=_optional_input_path(payload.get("check_points_path"), "check_points_path", root),
     )
+    if config.check_points_path is not None and (config.ortho_asset_path is None or
+                                                config.check_points_path.suffix.lower() != ".csv"):
+        raise ValueError("check_points_path 仅用于已登记正射的独立检查点 CSV")
     _validate_mode_fields(config, payload)
     _validate_catalog(config)
     if config.review_path is not None and config.buildings_path is None:
@@ -665,7 +670,7 @@ def _prepare_orthophoto(config, backend, attempt, artifacts, reports, warnings):
     _write_json(asset_path, _asset_payload(asset, config.project_root))
     artifacts["orthomosaic_asset"] = asset_path
     report = attempt(
-        "check_orthomosaic", lambda: backend.check_ortho(asset, None, config.target_crs, 0.8), required=True
+        "check_orthomosaic", lambda: backend.check_ortho(asset, config.check_points_path, config.target_crs, 0.8), required=True
     )
     if report is not None:
         report_path = run_output_dir(config) / "ortho_quality.json"
@@ -1471,7 +1476,7 @@ def _snapshot_review_input(config: Stage4Config, asset: RasterAsset) -> Path:
 
 def _input_hashes(config: Stage4Config) -> dict[str, str]:
     paths = {
-        "area": config.area_path, "assets": config.assets_path,
+        "area": config.area_path, "assets": config.assets_path, "check_points": config.check_points_path,
         "damage_result": config.damage_result_path, "ortho_asset": config.ortho_asset_path,
         "buildings": config.buildings_path, "roads": config.roads_path,
         "rescue_points": config.rescue_points_path, "population": config.population_path,
