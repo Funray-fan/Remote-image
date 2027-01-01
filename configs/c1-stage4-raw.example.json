@@ -1,0 +1,36 @@
+{
+  "config_version": "stage4-proposal-1.1",
+  "mode": "uav_review",
+  "event_id": "stage4_fixture",
+  "study_area_id": "ortho_area",
+  "run_id": "uav-raw-synthetic",
+  "area_path": "tests/fixtures/stage3_synthetic/ortho_area.geojson",
+  "target_crs": "EPSG:32650",
+  "assets_path": "tests/fixtures/stage4_synthetic/assets.json",
+  "pre_event_id": null,
+  "post_satellite_id": null,
+  "damage_result_path": null,
+  "ortho_asset_path": null,
+  "orthomosaic_request": {
+    "event_id": "stage4_fixture",
+    "study_area": {
+      "identifier": "ortho_area",
+      "boundary": "tests/fixtures/stage3_synthetic/ortho_area.geojson",
+      "coordinate_reference_system": "EPSG:32650"
+    },
+    "image_directory": "tests/fixtures/stage4_synthetic/raw_photos",
+    "positioning_source": "GNSS",
+    "control_source": "none",
+    "ground_control_points": null,
+    "output_dir": "outputs/stage4_fixture/stage4/uav-raw-synthetic/odm"
+  },
+  "buildings_path": "tests/fixtures/stage1_synthetic/buildings.geojson",
+  "roads_path": null,
+  "rescue_points_path": null,
+  "population_path": null,
+  "review_path": null,
+  "as_of": "2026-12-09T10:00:00+08:00",
+  "model_manifest_path": null,
+  "allow_cross_sensor_inference": false,
+  "unknown_policy": "exclude"
+}

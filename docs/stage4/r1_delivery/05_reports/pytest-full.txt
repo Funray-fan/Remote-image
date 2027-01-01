@@ -1,0 +1,117 @@
+﻿..............................s............. [ 16%]
+............................................. [ 33%]
+.........................................................ssss........... [ 60%]
+............................................................. [ 83%]
+.............................F............F.                      [100%]
+================================== FAILURES ===================================
+___________________ test_pending_then_reviewed_road_handoff ___________________
+
+tmp_path = WindowsPath('C:/Users/Lenovo/AppData/Local/Temp/pytest-of-Lenovo/pytest-266/test_pending_then_reviewed_roa0')
+
+    def test_pending_then_reviewed_road_handoff(tmp_path):
+        ortho, buildings, roads = _case(tmp_path)
+        (tmp_path / "road_evidence.png").write_bytes(b"synthetic evidence marker")
+        path = tmp_path / "review_template.csv"
+        template = create_review_layer(ortho, buildings, roads,
+            ReviewSpec("e1", datetime.now(timezone.utc)), path)
+        assert template.sample_n == 2 and template.road_sample_n == 1
+        pending = ingest_review(path, "e1", "reviewer")
+        assert pending.meta.study_area_id == "area-1"
+        report = qa_review(pending, ortho, buildings, roads, 1)
+        assert report.status == "warning" and report.metrics["pending"] == 3
+        joined = join_uav_review(buildings, roads, pending, 1, tmp_path / "output")
+        assert len(gpd.read_file(joined.artifacts["review_layer"])) == 3
+        assert len(gpd.read_file(joined.artifacts["road_state_updates"])) == 0
+    
+        def mark(rows):
+            road = next(row for row in rows if row["object_type"] == "road")
+            road.update(review_status="reviewed", road_status="blocked", confirmation="confirmed",
+                        evidence_uri="road_evidence.png", reviewed_at=datetime.now(timezone.utc).isoformat())
+        _edit(path, mark)
+        reviewed = ingest_review(path, "e1", "reviewer")
+        joined = join_uav_review(buildings, roads, reviewed, 1, tmp_path / "output2")
+        update = gpd.read_file(joined.artifacts["road_state_updates"])
+        assert len(update) == 1 and update.iloc[0].road_status == "blocked"
+        assert update.iloc[0].object_id == "r1"
+        import json
+        validate_payload("ReviewQAReport", json.loads(joined.artifacts["review_qa"].read_text(encoding="utf-8")))
+        base_path = tmp_path / "base.gpkg"
+        gpd.GeoDataFrame({"edge_id": ["r1"], "status": ["unknown"],
+            "confirmation": ["unconfirmed"], "geometry": [LineString([(1, 5), (15, 5)])]},
+            crs="EPSG:32650").to_file(base_path)
+>       handoff = update_road_states(base_path, joined, datetime.now(timezone.utc), tmp_path / "effective.gpkg")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\r2\test_stage3_review.py:78: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\remote_image\modules\decision\interfaces.py:44: in update_road_states
+    from . import stage3 as _stage3
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    """R3 road graph, evidence updates, routes and fixed-grid priorities."""
+    
+    import json
+    import math
+    from datetime import datetime
+    from itertools import islice
+    from pathlib import Path
+    from uuid import uuid4
+    
+    import geopandas as gpd
+>   import networkx as nx
+E   ModuleNotFoundError: No module named 'networkx'
+
+src\remote_image\modules\decision\stage3.py:11: ModuleNotFoundError
+______________________ test_routes_reviews_and_priority _______________________
+
+    def test_routes_reviews_and_priority():
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            roads = gpd.GeoDataFrame({
+                "id": ["ab", "bc", "ad", "dc"],
+                "state": ["open"]*4, "confirmation": ["confirmed"]*4,
+                "geometry": [LineString([(0,0),(100,0)]), LineString([(100,0),(200,0)]),
+                             LineString([(0,0),(100,100)]), LineString([(100,100),(200,0)])],
+            }, crs=32650)
+            path = root/"roads.gpkg"
+            roads.to_file(path)
+            spec = NetworkSpec("EPSG:32650", "id", None, None, 1, 30, (), "state")
+>           graph = build_road_graph(path, spec)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\r3\test_stage3.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\remote_image\modules\decision\interfaces.py:39: in build_road_graph
+    from . import stage3 as _stage3
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    """R3 road graph, evidence updates, routes and fixed-grid priorities."""
+    
+    import json
+    import math
+    from datetime import datetime
+    from itertools import islice
+    from pathlib import Path
+    from uuid import uuid4
+    
+    import geopandas as gpd
+>   import networkx as nx
+E   ModuleNotFoundError: No module named 'networkx'
+
+src\remote_image\modules\decision\stage3.py:11: ModuleNotFoundError
+============================== warnings summary ===============================
+tests/integration/test_integrated.py: 4 warnings
+tests/test_r2_pipeline.py: 12 warnings
+tests/unit/c3/test_alignment.py: 4 warnings
+  D:\Projects\Remote-image-r1-stage4\src\remote_image\modules\flood\baseline.py:24: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+    footprint = Polygon([src.transform * p for p in
+
+tests/unit/r1/test_stage4_registration.py: 18 warnings
+  D:\Projects\Remote-image-r1-stage4\src\remote_image\modules\data\registration.py:108: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+    col, row = inverse * (x, y)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/unit/r2/test_stage3_review.py::test_pending_then_reviewed_road_handoff
+FAILED tests/unit/r3/test_stage3.py::test_routes_reviews_and_priority - Modul...
+2 failed, 259 passed, 5 skipped, 38 warnings, 73 subtests passed in 18.94s

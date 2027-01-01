@@ -36,6 +36,18 @@ def create_damage_map_handle(
 
 def render_damage_layer(event_id: str, result: DamageResult, handle: MapHandle,
                         confidence_display_threshold: float) -> str:
+    from . import stage3
+
+    if isinstance(handle, stage3.Stage3MapHandle):
+        stage3._result_handle(result, handle)
+        root = Path.cwd().resolve() if handle.allowed_root is None else handle.allowed_root
+        base = handle.damage_base or root
+        view = _load_damage_payload(to_payload(result), base=base, root=root,
+                                    spatial_qa_path=handle.damage_qa)
+        candidate = DamageMapHandle(handle.event_id)
+        _render(event_id, view, candidate, confidence_display_threshold)
+        layer = replace(candidate.layers[0], title="模型预测")
+        return stage3.register_indexed_layer(handle, layer, candidate.buildings)
     if not isinstance(handle, C3MapHandle):
         raise VisualizationInputError("请使用 create_damage_map_handle 创建 C3 地图句柄")
     view = _load_damage_payload(to_payload(result), base=handle.base_dir,

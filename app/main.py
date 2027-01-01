@@ -502,18 +502,34 @@ def show_stage2() -> None:
                         st.json(detail)
 
 
+STAGE4_LABEL = "第四阶段 · 双入口核查"
+
+
+def _open_stage4(source: str) -> None:
+    st.session_state["work-stage"] = STAGE4_LABEL
+    st.session_state["stage4-source"] = source
+    st.session_state["stage4-workspace"] = "运行新任务"
+
+
 def main() -> None:
     st.set_page_config(page_title="Remote Image | 遥感灾情地图", layout="wide")
     stage = st.sidebar.radio("工作阶段", [
-        "阶段一 · 洪水影响", "阶段二 · 建筑灾损", "阶段三 · 核查与救援",
-    ])
-    if stage.startswith("阶段三"):
+        "阶段一 · 洪水影响", "阶段二 · 建筑灾损", "阶段三 · 核查与救援", STAGE4_LABEL,
+    ], key="work-stage")
+    if stage.startswith("第四阶段"):
+        from app.stage4 import show_stage4
+
+        show_stage4(REPOSITORY_ROOT)
+    elif stage.startswith("阶段三"):
         from app.stage3 import show_stage3
 
         show_stage3(REPOSITORY_ROOT, _show_map)
     elif stage.startswith("阶段二"):
         show_stage2()
     else:
+        left, right = st.columns(2)
+        for column, source in ((left, "卫星双时相"), (right, "无人机灾后核查")):
+            column.button(source, on_click=_open_stage4, args=(source,), width="stretch")
         show_stage1()
 
 

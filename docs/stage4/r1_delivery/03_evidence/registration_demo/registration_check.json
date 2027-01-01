@@ -1,0 +1,42 @@
+{
+  "schema_version": "2.0",
+  "status": "warning",
+  "checks": [
+    {
+      "name": "inside_valid_extent",
+      "status": "warning",
+      "expected": "all points evaluable",
+      "actual": 1,
+      "message": "存在无法判读的检查点"
+    },
+    {
+      "name": "evaluable_points",
+      "status": "pass",
+      "expected": ">=1",
+      "actual": 5,
+      "message": "可计算残差"
+    }
+  ],
+  "metrics": {
+    "target_crs": "EPSG:32650",
+    "point_count": 6,
+    "evaluable_point_count": 5,
+    "outside_valid_extent_rows": [
+      6
+    ],
+    "rmse_m": 0.173205,
+    "max_error_m": 0.223607,
+    "mean_dx_m": 0.06,
+    "mean_dy_m": -0.04,
+    "mean_error_m": 0.166011,
+    "central_point_count": 3,
+    "edge_point_count": 2
+  },
+  "warnings": [
+    "1 个检查点落在正射有效像元之外（行号 [6]），记为无法判读，不计入残差"
+  ],
+  "artifacts": {
+    "registration_check": "docs/stage4/r1_delivery/03_evidence/registration_demo/registration_check.json",
+    "registration_check_figure": "docs/stage4/r1_delivery/03_evidence/registration_demo/registration_check.png"
+  }
+}

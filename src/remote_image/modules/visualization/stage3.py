@@ -48,12 +48,28 @@ class Stage3MapHandle(MapHandle):
     max_raster_side_px: int
     as_of: datetime | None = None
     state: MapState = field(default_factory=MapState, compare=False)
+    allowed_root: Path | None = None
+    damage_base: Path | None = None
+    damage_qa: Path | None = None
 
-    def markup(self, visible_ids: Sequence[str] | None = None) -> str:
+    def markup(self, visible_ids: Sequence[str] | None = None, *, public: bool = False) -> str:
         layers = sorted(self.state.layers, key=lambda layer: DRAW_ORDER.get(layer.id.split(":", 1)[1], 0))
+        features = {key: value.values() for key, value in self.state.features.items()}
+        if public:
+            safe = {
+                "feature_id", "building_id", "edge_id", "grid_id", "point_id", "point_type", "area_id",
+                "object_id", "object_type", "display_status", "display_confirmation", "damage_class",
+                "road_status", "status", "start_id", "goal_id", "edge_ids", "rank", "length_m",
+                "cost", "confidence", "score", "score_display_band", "components", "weights_used",
+                "coverage_ratio", "missing_components", "display_as_of",
+            }
+            features = {
+                key: [{**feature, "properties": {name: value for name, value in feature["properties"].items()
+                                                  if name in safe}} for feature in records]
+                for key, records in features.items()
+            }
         return offline.render_map(
-            layers, visible_ids,
-            vector_features={key: value.values() for key, value in self.state.features.items()},
+            layers, visible_ids, vector_features=features,
             interactive=True, max_raster_side_px=self.max_raster_side_px,
         )
 
@@ -73,6 +89,9 @@ _maps: WeakValueDictionary[str, Stage3MapHandle] = WeakValueDictionary()
 
 def load_layers(manifest: LayerManifest) -> Sequence[MapLayer]:
     validate_contract(manifest)
+    for layer in manifest.layers:
+        if not layer.path.is_file():
+            raise VisualizationInputError(f"找不到图层文件：{layer.layer_id}")
     return tuple(MapLayer(spec) for spec in manifest.layers)
 
 
@@ -80,21 +99,34 @@ def render_map(
     layers: Sequence[MapLayer], area: StudyArea, display_crs: str,
     max_raster_side_px: int, offline_basemap: Path | None = None,
 ) -> Stage3MapHandle:
-    if display_crs.upper() != "EPSG:3857" or offline_basemap is not None:
-        raise VisualizationInputError("当前离线地图支持 EPSG:3857 和空底图")
+    if display_crs.upper() != "EPSG:3857":
+        raise VisualizationInputError("当前离线地图支持 EPSG:3857")
     if type(max_raster_side_px) is not int or max_raster_side_px < 1:
         raise VisualizationInputError("栅格预览边长必须是正整数")
     events = {item.spec.event_id for item in layers}
     if len(events) > 1:
         raise VisualizationInputError("地图图层属于不同事件")
-    return _build_map(layers, next(iter(events), area.identifier), area.identifier, max_raster_side_px)
+    event_id = next(iter(events), area.identifier)
+    if offline_basemap is not None:
+        basemap = MapLayer(MapLayerSpec(
+            "offline_basemap", event_id, "raster", offline_basemap, display_crs, (), "本地底图",
+        ))
+        layers = (basemap, *layers)
+    return _build_map(layers, event_id, area.identifier, max_raster_side_px)
 
 
 def _build_map(layers, event_id: str, study_area_id: str, preview_size: int,
                as_of: datetime | None = None) -> Stage3MapHandle:
     handle = Stage3MapHandle(uuid4().hex, event_id, study_area_id, preview_size, as_of)
+    add_layers(layers, handle)
+    return handle
+
+
+def add_layers(layers: Sequence[MapLayer], handle: Stage3MapHandle) -> None:
     for item in layers:
         spec = item.spec
+        if spec.event_id != handle.event_id:
+            raise VisualizationInputError(f"图层 {spec.layer_id} 属于其他事件")
         style = spec.style
         palette = style.get("palette")
         if palette is not None and (
@@ -111,15 +143,16 @@ def _build_map(layers, event_id: str, study_area_id: str, preview_size: int,
             palette=palette, source_layer=style.get("source_layer"),
         )
         _register(handle, layer)
-    return handle
 
 
-def _register(handle: Stage3MapHandle, layer: offline.MapLayer, *, prepare=None) -> str:
+def _register(handle: Stage3MapHandle, layer: offline.MapLayer, *, prepare=None, features=None) -> str:
     layer_id = f"{handle.map_id}:{layer.id}"
-    layer = replace(layer, id=layer_id)
     if not layer.path.is_file():
-        raise VisualizationInputError(f"找不到图层文件：{layer.path}")
-    if layer.kind == "vector":
+        raise VisualizationInputError(f"找不到图层文件：{layer.id}")
+    layer = replace(layer, id=layer_id)
+    if features is not None:
+        handle.state.features[layer_id] = features
+    elif layer.kind == "vector":
         indexed = {}
         for count, feature in enumerate(offline._feature_collection(layer)["features"], start=1):
             if not isinstance(feature, dict) or feature.get("type") != "Feature":
@@ -149,6 +182,14 @@ def _register(handle: Stage3MapHandle, layer: offline.MapLayer, *, prepare=None)
         handle.state.layers.append(layer)
     _maps[layer_id] = handle
     return layer_id
+
+
+def register_indexed_layer(handle: Stage3MapHandle, layer: offline.MapLayer, features: dict) -> str:
+    return _register(handle, layer, features=features)
+
+
+def owns_layer(layer_id: str) -> bool:
+    return layer_id in _maps
 
 
 def query_feature(event_id: str, layer_id: str, feature_id: str) -> FeatureDetail:
@@ -231,6 +272,10 @@ def render_review_layer(result: ReviewResult, handle: MapHandle) -> str:
         else:
             display_status = status
         properties["display_status"] = display_status
+        properties["display_confirmation"] = (
+            "confirmed" if display_status == "reviewed"
+            and properties.get("confirmation") == "confirmed" else "unconfirmed"
+        )
         properties["display_as_of"] = as_of.isoformat()
         return f"{object_type}:{_id(properties, 'object_id')}"
 
@@ -246,7 +291,15 @@ def render_routes(result: DecisionResult | RouteResult, handle: MapHandle) -> st
     path = result.routes_path if isinstance(result, RouteResult) else _artifact(result.artifacts, "routes")
 
     def prepare(properties: dict) -> str:
-        _json_properties(properties, "blocked_edge_ids", "unknown_edge_ids")
+        _json_properties(properties, "blocked_edge_ids", "unknown_edge_ids", "edge_ids")
+        if properties.get("route_id") is None:
+            start = _id(properties, "start_id")
+            goal = _id(properties, "goal_id")
+            rank = properties.get("rank")
+            if type(rank) is not int or rank < 1:
+                raise VisualizationInputError("路线缺少有效 rank")
+            properties["display_status"] = "provisional" if properties.get("unknown_edges") else "candidate"
+            return json.dumps([start, goal, rank], ensure_ascii=False)
         status = properties.get("status")
         if status not in ROUTE_COLORS:
             raise VisualizationInputError("路线状态应为 candidate、provisional 或 unreachable")
@@ -261,6 +314,8 @@ def render_routes(result: DecisionResult | RouteResult, handle: MapHandle) -> st
         payload = to_payload(result)
         handle.state.route_summary = {key: payload[key] for key in
                                       ("route_count", "unreachable_pairs", "uncertain_count", "cost_mode")}
+    else:
+        handle.state.route_summary = deepcopy(result.meta.parameters.get("route_result") or {})
     return layer_id
 
 
@@ -269,11 +324,14 @@ def render_priority_areas(result: DecisionResult | PriorityResult, handle: MapHa
     path = (result.priority_areas_path if isinstance(result, PriorityResult)
             else _artifact(result.artifacts, "priority_areas"))
 
+    weights = (result.weights_used if isinstance(result, PriorityResult)
+               else (result.meta.parameters.get("priority_result") or {}).get("weights_used", {}))
+
     def prepare(properties: dict) -> str:
-        _json_properties(properties, "score_components", "coverage", "weights_used")
-        area_id = _id(properties, "area_id")
-        if isinstance(result, PriorityResult) and properties.get("weights_used") is None:
-            properties["weights_used"] = result.weights_used.get(area_id)
+        _json_properties(properties, "score_components", "coverage", "weights_used", "components")
+        area_id = _id(properties, "grid_id" if "grid_id" in properties else "area_id")
+        if properties.get("weights_used") is None:
+            properties["weights_used"] = weights.get(area_id)
         score = properties.get("score")
         if score is None:
             bucket = "unknown"

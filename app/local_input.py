@@ -52,6 +52,11 @@ def optical(root):
             st.session_state.pop("optical-result",None)
             st.info("请选择两张影像。支持每边 32–4096 像素的 8 位 RGB 图片，推荐 1024 × 1024。")
             return
+        source = st.selectbox("两张影像的真实来源", ["未知来源", "卫星双时相", "无人机或混合来源"])
+        if source != "卫星双时相":
+            st.session_state.pop("optical-result", None)
+            st.info("当前来源可预览。无人机或跨源材料请从第四阶段的无人机入口提交登记任务。")
+            return
         if pre.getbuffer() == post.getbuffer():
             st.session_state.pop("optical-result",None)
             st.error("两份文件内容相同，请检查灾前和灾后选择。")

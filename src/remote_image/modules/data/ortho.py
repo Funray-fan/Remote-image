@@ -832,51 +832,15 @@ def validate_clipped_ortho(
 
 
 def inventory_raw_photos(image_directory: Path) -> dict[str, Any]:
-    """清点原始航片目录，供 R3 的 OrthomosaicRequest 使用；不拷贝原片。"""
-    folder = Path(image_directory)
-    if not folder.is_dir():
-        raise OrthoRegistrationError("INPUT_MISSING", f"原始航片目录不存在：{folder.as_posix()}")
-    image_suffixes = {".jpg", ".jpeg", ".tif", ".tiff", ".png"}
-    files = sorted(path for path in folder.rglob("*") if path.is_file() and path.suffix.lower() in image_suffixes)
-    total_bytes = sum(path.stat().st_size for path in files)
-    gps_tagged: int | None = None
-    camera_models: list[str] = []
-    try:
-        from PIL import Image, ExifTags
-    except ImportError:  # pragma: no cover - Pillow 为可选依赖
-        warnings = ["未安装 Pillow，无法统计 EXIF 定位；原始航片定位信息需人工核对"]
-    else:
-        gps_tag = next((key for key, name in ExifTags.TAGS.items() if name == "GPSInfo"), None)
-        model_tag = next((key for key, name in ExifTags.TAGS.items() if name == "Model"), None)
-        gps_tagged = 0
-        for path in files:
-            if path.suffix.lower() not in {".jpg", ".jpeg"}:
-                continue
-            try:
-                with Image.open(path) as image:
-                    exif = image.getexif()
-                    if gps_tag is not None and gps_tag in exif:
-                        gps_tagged += 1
-                    model = exif.get(model_tag) if model_tag is not None else None
-                    if isinstance(model, str) and model not in camera_models:
-                        camera_models.append(model)
-            except Exception:
-                continue
-        warnings = []
-    if not files:
-        warnings.append("原始航片目录没有可识别的影像文件")
-    return {
-        "image_directory": folder.as_posix(),
-        "image_count": len(files),
-        "total_bytes": total_bytes,
-        "suffix_counts": {
-            suffix: sum(1 for path in files if path.suffix.lower() == suffix)
-            for suffix in sorted({path.suffix.lower() for path in files})
-        },
-        "gps_tagged_images": gps_tagged,
-        "camera_models": camera_models,
-        "warnings": warnings,
-    }
+    """清点原始航片目录（阶段四 R1-01：递归、可读性、重复与缺失项）。
+
+    实现位于 ``photos.py``；这里保留契约规定的模块路径 ``modules.data.ortho``。
+    返回字典仍含 image_count/total_bytes/suffix_counts/gps_tagged_images/
+    camera_models/warnings，并补充逐文件 images、重复组与缺失统计。
+    """
+    from remote_image.modules.data.photos import inventory_raw_photos as _inventory
+
+    return _inventory(image_directory)
 
 
 # ---------------------------------------------------------------- 阶段三入口

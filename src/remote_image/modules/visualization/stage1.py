@@ -242,6 +242,16 @@ def _vector_json_default(value: Any) -> str:
 def _read_vector_collection(path: Path, source_layer: str | None = None) -> dict[str, Any]:
     if path.suffix.lower() in {".geojson", ".json"}:
         data = _read_json(path)
+        if data.get("crs"):
+            try:
+                import geopandas as gpd
+
+                frame = gpd.read_file(path)
+                if frame.crs is None:
+                    raise ValueError("声明的 CRS 无法识别")
+                data = json.loads(frame.to_crs("EPSG:4326").to_json(drop_id=True, default=_vector_json_default))
+            except Exception as exc:
+                raise VisualizationInputError(f"无法重投影矢量图层 {path.name}：{exc}") from exc
     elif path.suffix.lower() == ".gpkg":
         try:
             import geopandas as gpd

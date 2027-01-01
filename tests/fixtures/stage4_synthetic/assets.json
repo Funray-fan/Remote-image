@@ -1,0 +1,35 @@
+{
+  "schema_version": "2.0",
+  "event_id": "stage4_fixture",
+  "updated_at": "2026-12-09T00:00:00+00:00",
+  "assets": [
+    {
+      "asset": {
+        "schema_version": "2.0",
+        "asset_id": "stage4_synthetic_ortho",
+        "path": "tests/fixtures/stage3_synthetic/ortho_source.tif",
+        "acquired_at": "2026-11-20T02:30:00+00:00",
+        "source": "Synthetic ortho fixture",
+        "coordinate_reference_system": "EPSG:32650",
+        "pixel_size_m": 0.1,
+        "bands": ["R", "G", "B"],
+        "footprint": null,
+        "source_type": "uav_orthomosaic",
+        "is_substitute": true,
+        "quality_notes": "Synthetic fixture only; no real disaster accuracy claim."
+      },
+      "record": {
+        "schema_version": "2.0",
+        "asset_id": "stage4_synthetic_ortho",
+        "source_url": null,
+        "retrieved_at": null,
+        "license_id": "synthetic-fixture",
+        "sha256": "609d13b78c4da734465811ce4bf4a5f39da4ef7334b2bd6a04c914aff6061c20",
+        "spatial_coverage": "tests/fixtures/stage3_synthetic/ortho_source.tif",
+        "time_range": ["2026-11-20T02:30:00+00:00", "2026-11-20T02:30:00+00:00"],
+        "status": "usable",
+        "limitations": ["Synthetic fixture only; no real disaster accuracy claim."]
+      }
+    }
+  ]
+}
