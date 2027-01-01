@@ -1,5 +1,6 @@
 """R3 road graph, evidence updates, routes and fixed-grid priorities."""
 
+import hashlib
 import json
 import math
 from datetime import datetime
@@ -106,6 +107,9 @@ def _text(value):
 def update_road_states(base_states, review, as_of, output_path):
     if as_of.tzinfo is None:
         raise ValueError("as_of requires a timezone")
+    if Path(output_path).absolute() == Path(base_states).absolute() or (
+            Path(output_path).exists() and Path(output_path).samefile(base_states)):
+        raise ValueError("Cannot overwrite baseline")
     base = gpd.read_file(base_states)
     if base.edge_id.isna().any() or base.edge_id.astype(str).duplicated().any():
         raise ValueError("Base road IDs must be unique")
@@ -169,6 +173,8 @@ def plan_routes(request):
     required = {"edge_id", "from_node", "to_node", "length_m", "speed_kmh", "status", "confirmation", "one_way"}
     if not required.issubset(roads.columns):
         raise ValueError("road_network must reference build_road_graph edges.gpkg")
+    if options.unknown_policy not in {"exclude", "penalize"} or options.cost_mode not in {"distance", "time", "risk_weighted"}:
+        raise ValueError("Invalid route policy")
     if options.as_of.tzinfo is None or options.candidate_count < 1 or options.unknown_penalty_factor < 1 or options.risk_multiplier <= 0:
         raise ValueError("Invalid route options")
     points = gpd.read_file(request.rescue_points).to_crs(roads.crs)
@@ -270,6 +276,20 @@ def rank_priority_areas(request, routes):
     reachable = set(gpd.read_file(routes.routes_path).goal_id)
     if request.population_grid and (not math.isfinite(spec.population_reference) or spec.population_reference <= 0):
         raise ValueError("Population reference must be positive and finite")
+    points = points[(points.point_type == "target") & points.point_id.isin(request.route_options.goal_ids)]
+    # Assign shared boundaries once, in ascending grid order.
+    if buildings is not None:
+        buildings = buildings.reset_index(drop=True)
+    # Retain fixed settings even when C1 packages only a subset of the metadata.
+    digest = hashlib.sha256(json.dumps([to_payload(spec), to_payload(request.route_options)],
+                                       sort_keys=True).encode())
+    for source in (request.population_grid, request.blocked_roads,
+                   *(item.artifacts["damage_vector"] for item in request.damage_results)):
+        if source:
+            with Path(source).open("rb") as stream:
+                for chunk in iter(lambda: stream.read(1024*1024), b""):
+                    digest.update(chunk)
+        digest.update(b"\0")
     rows, used = [], {}
     xmin, ymin, xmax, ymax = area.bounds
     for x in range(math.floor((xmin-spec.origin_x_m)/1000), math.ceil((xmax-spec.origin_x_m)/1000)):
@@ -280,11 +300,13 @@ def rank_priority_areas(request, routes):
                 continue
             values = {}
             if buildings is not None:
-                subset = buildings[buildings.geometry.representative_point().within(geom)]
+                subset = buildings[buildings.geometry.representative_point().covered_by(geom)]
+                buildings = buildings.drop(subset.index)
                 scores = subset.damage_class.map({"no-damage": 0, "minor-damage": 1/3, "major-damage": 2/3, "destroyed": 1})
                 if scores.notna().any():
                     values["damage"] = float(scores.mean())
-            goals = points[(points.point_type == "target") & points.geometry.within(geom)]
+            goals = points[points.geometry.covered_by(geom)]
+            points = points.drop(goals.index)
             if len(goals):
                 values["access"] = 1 - float(goals.point_id.isin(reachable).mean())
             if request.population_grid:
@@ -306,11 +328,11 @@ def rank_priority_areas(request, routes):
             weights = {k: spec.weights[k]/weight_sum for k in values} if weight_sum else {}
             identifier = f"{x}:{y}"
             used[identifier] = weights
-            rows.append(dict(grid_id=identifier, score=sum(values[k]*weights[k] for k in weights) if weights else None,
+            rows.append(dict(grid_id=identifier, fixed_inputs=digest.hexdigest(), score=sum(values[k]*weights[k] for k in weights) if weights else None,
                 missing_components=",".join(sorted(set(spec.weights)-set(values))),
                 coverage_ratio=geom.area / 1e6, components=json.dumps(values), geometry=geom))
     output = Path(routes.routes_path).with_name("priority_" + uuid4().hex + ".gpkg")
-    _save(rows, output, spec.crs, ["grid_id", "score", "missing_components", "coverage_ratio", "components", "geometry"])
+    _save(rows, output, spec.crs, ["grid_id", "fixed_inputs", "score", "missing_components", "coverage_ratio", "components", "geometry"])
     meta = ResultMeta(schema_version="2.0", event_id=request.event_id, study_area_id=request.study_area.identifier,
         input_asset_ids=(), method="r3_fixed_grid", method_version="1.0",
         parameters={"priority_spec": to_payload(spec)},
