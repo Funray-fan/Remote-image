@@ -1,0 +1,318 @@
+{
+  "source": "https://github.com/OpenDroneMap/odm_data_helenenschacht",
+  "revision": "eece33e9ece2ff358a7bdc02e1db6f67925e00c4",
+  "download": "https://raw.githubusercontent.com/OpenDroneMap/odm_data_helenenschacht/eece33e9ece2ff358a7bdc02e1db6f67925e00c4/",
+  "license": "GPL-3.0 (repository LICENSE)",
+  "license_url": "https://github.com/OpenDroneMap/odm_data_helenenschacht/blob/eece33e9ece2ff358a7bdc02e1db6f67925e00c4/LICENSE",
+  "date": "2022-05-25",
+  "timezone": "unverified",
+  "source_type": "public_orthomosaic",
+  "is_substitute": true,
+  "scope": "Helenenschacht RTK horizontal accuracy only",
+  "crs": "EPSG:32633",
+  "aoi_bounds": [
+    610841,
+    5277689,
+    610876,
+    5277736
+  ],
+  "local_root": "work/flight4",
+  "input_mapping": {
+    "images/": "raw/",
+    "GCP/gcp_list.txt": "hel.txt",
+    "GCP/latlon-easting_northing.csv": "hel.csv"
+  },
+  "inputs": [
+    {
+      "file": "images/MAX_0006.JPG",
+      "bytes": 14387381,
+      "sha256": "a40d8ff885b9b8f7d3f7661297ec268d09155ca27c4ef38647edbc41fa074764"
+    },
+    {
+      "file": "images/MAX_0023.JPG",
+      "bytes": 14594677,
+      "sha256": "efef55ee8dfcf2df979c4a3c563d035d183ad89193b4ef0e9e2bd26ca8f28964"
+    },
+    {
+      "file": "images/MAX_0024.JPG",
+      "bytes": 14350798,
+      "sha256": "87a178053810131b461586b0f3f7f11f78a7f352955ba6fa310f950e36f0e866"
+    },
+    {
+      "file": "images/MAX_0028.JPG",
+      "bytes": 14869984,
+      "sha256": "60f803a699420a008cfd5bf5ef719ad66112898c0fe96e0b654eaf3673334d42"
+    },
+    {
+      "file": "images/MAX_0029.JPG",
+      "bytes": 15009988,
+      "sha256": "e5bec6b1f881287bde3287d86b1adad40e9e0250f1b0bfafcf4b43de3be0c499"
+    },
+    {
+      "file": "images/MAX_0030.JPG",
+      "bytes": 15077451,
+      "sha256": "58849b1039d2e414874488c4c12d7abc542b8a05ad75883bb129626f4c6c1119"
+    },
+    {
+      "file": "images/MAX_0038.JPG",
+      "bytes": 14455364,
+      "sha256": "7fe6524e2bf29be40f4f12917526786f61a0308261412fb433f2ce3088743e07"
+    },
+    {
+      "file": "images/MAX_0039.JPG",
+      "bytes": 14550175,
+      "sha256": "490be250ae1030478cd328f2fd6660654df5b7aa6cdf5785e955921a088ae938"
+    },
+    {
+      "file": "images/MAX_0040.JPG",
+      "bytes": 14502662,
+      "sha256": "88a0d1180eb0439c16fe07f03b13860964228b0033f3e24789531125b8e41262"
+    },
+    {
+      "file": "images/MAX_0042.JPG",
+      "bytes": 14445350,
+      "sha256": "06feaab43d7d1a0b807cefb5647e2d5c7c19a8838f6e82bb63d7abef18e0e47b"
+    },
+    {
+      "file": "images/MAX_0043.JPG",
+      "bytes": 14641095,
+      "sha256": "9b4eae4542e014bd1496b82d250efa6e4850d76e390d4bd408416cea0a3cd679"
+    },
+    {
+      "file": "images/MAX_0045.JPG",
+      "bytes": 14878669,
+      "sha256": "500d3e2374514cf189747a8a08285914576bcafd2cfec43d9b62fdeb25c88254"
+    },
+    {
+      "file": "images/MAX_0046.JPG",
+      "bytes": 14871083,
+      "sha256": "6bfcb856e989c583385b4099f93fbd8b4ee769bf20e21e92fcd1074a4126bc8d"
+    },
+    {
+      "file": "images/MAX_0054.JPG",
+      "bytes": 14179167,
+      "sha256": "83e83217dd22f604ede0f382693a8fee7f63a56c7ebe6f80564c8852b5a6fdf7"
+    },
+    {
+      "file": "images/MAX_0055.JPG",
+      "bytes": 14229884,
+      "sha256": "621b7803205b4c96ded96c3ca1c6450f2fe349e5f2f565940f10c0d9d9797608"
+    },
+    {
+      "file": "images/MAX_0056.JPG",
+      "bytes": 14135139,
+      "sha256": "c682a0eb15cb9dcf90e31f8b0b0aec4e8f48c319a1b96d85e0ce1607892c79f0"
+    },
+    {
+      "file": "images/MAX_0060.JPG",
+      "bytes": 13987577,
+      "sha256": "e887197187f2a5d9118f7123cfaf5ae094c7407b5a3837c27426a2821e557554"
+    },
+    {
+      "file": "images/MAX_0061.JPG",
+      "bytes": 14040809,
+      "sha256": "d54d7d1f1e46303c31b124cb50162a9e294007a44b438ec39b43811f056e4885"
+    },
+    {
+      "file": "images/MAX_0094.JPG",
+      "bytes": 13834566,
+      "sha256": "8f807d4d8c827a64de15ae202fdefa42ff731ee66332e267fc913f41ab564996"
+    },
+    {
+      "file": "images/MAX_0097.JPG",
+      "bytes": 13994190,
+      "sha256": "9721a7bc00ddea18d1794158597ce5c4081a28d541a1e5b4c0fef16e27184c9f"
+    },
+    {
+      "file": "images/MAX_0104.JPG",
+      "bytes": 13552264,
+      "sha256": "b254f3ae06ee18871814cca773baed159e318dfa85f4d77cddf778affb3f1174"
+    },
+    {
+      "file": "images/MAX_0105.JPG",
+      "bytes": 13797514,
+      "sha256": "41aeb6fdd12be81b1ea3f1b8c60d254c4735fa58b05451566a5bdbf4c13005a4"
+    },
+    {
+      "file": "images/MAX_0106.JPG",
+      "bytes": 14017072,
+      "sha256": "c0f864139a9d34aed5fcd25aba35ff47293e708b533f45717f6a3c85cc3f9485"
+    },
+    {
+      "file": "images/MAX_0108.JPG",
+      "bytes": 13902317,
+      "sha256": "677874885e939350aa09b627d1c4c59a015ea227f9ac17740c22d85dcd07bccb"
+    },
+    {
+      "file": "images/MAX_0109.JPG",
+      "bytes": 13516232,
+      "sha256": "f49bba3dcd7103fecb1214c84d3a2d27594eff499fd7825a6aa1de35ca635b68"
+    },
+    {
+      "file": "images/MAX_0117.JPG",
+      "bytes": 14074179,
+      "sha256": "3ab28ea2c7ff9d1be8a4ec101ecf9807093cccefe2baf77dc4197c7fdd10ca1c"
+    },
+    {
+      "file": "images/MAX_0118.JPG",
+      "bytes": 14055505,
+      "sha256": "061f5cc83706e19be2d5cde100b94349171ad5f9cf86e427ced58cf8a79dd364"
+    },
+    {
+      "file": "images/MAX_0119.JPG",
+      "bytes": 13899992,
+      "sha256": "01cab98ba2eaeecfc45169711a0d6c7f494a8069748768202911b97414116986"
+    },
+    {
+      "file": "images/MAX_0120.JPG",
+      "bytes": 13905728,
+      "sha256": "e55f0ce1427a1fcdce6fe49b87674f6b9fdc1db0ca316a68afa68c5a625f0c45"
+    },
+    {
+      "file": "images/MAX_0131.JPG",
+      "bytes": 13968451,
+      "sha256": "31046325c5965b1f00df66d37f7bbb96fab9a26aeb8f62499b3c6891602dd379"
+    },
+    {
+      "file": "images/MAX_0134.JPG",
+      "bytes": 13616476,
+      "sha256": "0cb1127ce353959c0a98ce21e254dd3fcdaf2f42c1f0a357522349ea8798bd51"
+    },
+    {
+      "file": "images/MAX_0142.JPG",
+      "bytes": 13989308,
+      "sha256": "007a0e89db747ac8cf7b58c5cbc1df9c4c68aa08722ba648be2a0ed576837846"
+    },
+    {
+      "file": "images/MAX_0143.JPG",
+      "bytes": 13942866,
+      "sha256": "5b5292930c31a52d999cb9f09741fab36675101619da289151d221750a2af67f"
+    },
+    {
+      "file": "images/MAX_0145.JPG",
+      "bytes": 13874149,
+      "sha256": "fd08160a94a7acd790f7e80d087b17dff1352e4e671484b2827885761b8f76e6"
+    },
+    {
+      "file": "images/MAX_0146.JPG",
+      "bytes": 13674672,
+      "sha256": "591a6ce73f84b823c0accdd196ad5aa10818835b9d0a2a6a7e387123781f1e1f"
+    },
+    {
+      "file": "GCP/gcp_list.txt",
+      "bytes": 2952,
+      "sha256": "79af7a75181a22348f0539b7776f8955f530c748c7b6db7259c649e69b26be8d"
+    },
+    {
+      "file": "GCP/latlon-easting_northing.csv",
+      "bytes": 335,
+      "sha256": "6011ccab0b98e719c3cc0bc734177d5672c25a2cfffa25b5ab46996ef7a19d6f"
+    }
+  ],
+  "engine": "ODM 3.6.2",
+  "options": [
+    "--max-concurrency",
+    "6",
+    "--feature-quality",
+    "high",
+    "--pc-quality",
+    "medium",
+    "--orthophoto-resolution",
+    "1.5",
+    "--skip-3dmodel",
+    "--gps-accuracy",
+    "0.03",
+    "--no-gpu"
+  ],
+  "ground_control_points_used": 0,
+  "products": [
+    {
+      "file": "odm_orthophoto/odm_orthophoto.tif",
+      "bytes": 78277908,
+      "sha256": "84a01ec67d0aa7c97daf8f866c7abaae808b8afd55069780ff5df07b2c1af2d7"
+    },
+    {
+      "file": "registered/ortho.tif",
+      "bytes": 20628078,
+      "sha256": "71d87560749c009a0ab643fbca071ba211a994078c41915d7e12fd70bf998de6"
+    }
+  ],
+  "reproduction": "docs/stage4/r3_delivery/T01.md",
+  "observations": [
+    {
+      "id": 1,
+      "pixel_xy": [
+        2028.57,
+        2215.5
+      ],
+      "reference_xy": [
+        610852.39,
+        5277733.59
+      ],
+      "measured_xy": [
+        610852.33602563,
+        5277733.75498804
+      ]
+    },
+    {
+      "id": 2,
+      "pixel_xy": [
+        3410.47,
+        2474.9
+      ],
+      "reference_xy": [
+        610872.97,
+        5277729.76
+      ],
+      "measured_xy": [
+        610873.06253957,
+        5277729.86415477
+      ]
+    },
+    {
+      "id": 3,
+      "pixel_xy": [
+        2408.16,
+        3750.25
+      ],
+      "reference_xy": [
+        610858.08,
+        5277710.69
+      ],
+      "measured_xy": [
+        610858.02933009,
+        5277710.73472451
+      ]
+    },
+    {
+      "id": 4,
+      "pixel_xy": [
+        2703.68,
+        5010.14
+      ],
+      "reference_xy": [
+        610862.42,
+        5277691.98
+      ],
+      "measured_xy": [
+        610862.46170537,
+        5277691.83718431
+      ]
+    },
+    {
+      "id": 5,
+      "pixel_xy": [
+        1456.65,
+        4729.56
+      ],
+      "reference_xy": [
+        610843.86,
+        5277696.19
+      ],
+      "measured_xy": [
+        610843.75804759,
+        5277696.04570397
+      ]
+    }
+  ]
+}

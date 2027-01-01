@@ -1,2 +1,2 @@
 ﻿岗位,责任人,交付事项,截止日期,分支,提交号,输入版本,模型版本,复跑命令,预期,实测,证据位置,复核人,结论,遗留问题,复测日期
-R3,R3,正射重建与路线,2027-01-15,feature/r3-stage4-decision,27931d9,46e0fb6 / v1.1,未调用,python -m pytest tests/unit/r3 -q,有效覆盖与路线重算,合成覆盖85.71%，40米绕行50米,README.md,待R1/C1/C3复核,可联调,缺实拍、ODM、独立点,2027-01-15
+R3,R3,正射重建与路线,2027-01-15,feature/r3-stage4-decision,27931d9,46e0fb6 / v1.1,未调用,python scripts/r3_stage4_verify.py 和 python -m pytest tests/unit/r3 -q,有效覆盖与路线重算,实拍35张，5点RMSE 0.147米，标准区99.97%，模拟40米绕行50米,T01.md 与 README.md,待R1/C1/C3复核,限定范围自测通过,整幅有效像元不足，高程未验，待异机复现,2027-02-10
