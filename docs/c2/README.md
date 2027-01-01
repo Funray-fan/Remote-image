@@ -43,3 +43,9 @@ python -m unittest discover -s tests/unit/c2 -p "test_*.py" -v
 `predict_uav(request, options)` 只在报告明确为 `applicable` 时调用阶段二模型；
 不适用或无法验证时在推理前终止。替代样例会保留 `is_substitute=true` 和
 精度免责声明。详见 [阶段三适用性门禁](stage3_uav_applicability.md)。
+
+## 阶段四接口与基线评价
+
+数据隔离检查、给定轮廓评价、端到端一对一匹配与漏检证据输出见
+[阶段四接口与基线评价框架](stage4_evaluation_framework.md)。
+真实 R2 冻结标注未到位前，不生成或宣称新的实测精度。

@@ -17,23 +17,43 @@ from .uav import (
 
 
 def build_dataset(manifest: DatasetManifest) -> DatasetBundle:
-    raise NotImplementedError("C2: 按场景或影像对分组，防止切片泄漏")
+    """按事件和分组隔离样本，并拒绝重复输入与跨划分泄漏。"""
+
+    from .dataset import build_dataset as implementation
+
+    return implementation(manifest)
 
 
 def train_model(dataset: DatasetBundle, config: TrainingConfig) -> ModelArtifact:
-    raise NotImplementedError("C2: 训练一个建筑结构灾损主模型")
+    """按固定种子离线训练；实验策略由显式 CLI 或环境变量选择。"""
+
+    from .training import train_model as implementation
+
+    return implementation(dataset, config)
 
 
 def evaluate_model(artifact: ModelArtifact, split: DatasetSplit) -> EvaluationReport:
-    raise NotImplementedError("C2: 在独立测试集报告每类指标和限制")
+    """在冻结划分上汇总给定轮廓预测并生成 v2 EvaluationReport。"""
+
+    from .stage4 import evaluate_model as implementation
+
+    return implementation(artifact, split)
 
 
 def package_model(artifact: ModelArtifact, spec: ModelInputSpec, class_map: ClassMap, evaluation: EvaluationReport, output_dir: Path) -> ModelManifest:
-    raise NotImplementedError("C2: 打包不可变模型版本、输入规格和评估引用")
+    """创建不可变模型版本目录并生成 v2 ``ModelManifest``。"""
+
+    from .stage4_packaging import package_model_stage4
+
+    return package_model_stage4(artifact, spec, class_map, evaluation, output_dir)
 
 
 def predict(request: DamageRequest, options: InferenceOptions) -> DamageResult:
-    raise NotImplementedError("C2: 输出逐建筑 damage_vector、tile_index 和元数据")
+    """统一卫星预测入口，按清单校验后调用现有适配器。"""
+
+    from .prediction import predict as implementation
+
+    return implementation(request, options)
 
 
 def check_applicability(
